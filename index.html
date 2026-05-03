@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MenteÁgil — Entrenador Cognitivo</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --bg4: #2d333b;
+  --accent: #58a6ff;
+  --accent2: #a371f7;
+  --gold: #e3b341;
+  --success: #3fb950;
+  --danger: #f85149;
+  --warn: #d29922;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #484f58;
+  --border: rgba(48,54,61,1);
+  --border2: rgba(88,166,255,0.2);
+  --radius: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+
+/* ─── LAYOUT ─── */
+#app{max-width:780px;margin:0 auto;padding:0 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 18px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff}
+.logo-name{font-size:20px;font-weight:700;color:var(--text)}
+.logo-name span{color:var(--accent)}
+
+/* ─── NAV ─── */
+nav{display:flex;gap:4px}
+.nav-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--bg3);border-color:var(--border2);color:var(--accent)}
+
+/* ─── STATS ─── */
+#stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;text-align:center}
+.sc-val{font-size:22px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.sc-val.gold{color:var(--gold)}
+.sc-val.green{color:var(--success)}
+.sc-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ─── SCREENS ─── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ─── WELCOME ─── */
+.welcome-hero{background:linear-gradient(135deg,rgba(88,166,255,.08),rgba(163,113,247,.08));border:1px solid var(--border2);border-radius:16px;padding:32px 28px;margin-bottom:20px;text-align:center}
+.welcome-hero h1{font-size:28px;font-weight:700;margin-bottom:10px;line-height:1.2}
+.welcome-hero h1 em{color:var(--accent);font-style:normal}
+.welcome-hero p{color:var(--text2);font-size:15px;max-width:480px;margin:0 auto 24px}
+.section-lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:10px}
+.areas-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.area-chip{padding:8px 16px;border-radius:100px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.area-chip:hover{border-color:var(--accent);color:var(--text)}
+.area-chip.sel{background:rgba(88,166,255,.15);border-color:var(--accent);color:var(--accent)}
+.diff-row{display:flex;gap:8px;margin-bottom:24px}
+.diff-chip{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s;text-transform:uppercase;letter-spacing:.05em}
+.diff-chip.sel{border-color:var(--accent);background:rgba(88,166,255,.12);color:var(--accent)}
+
+/* ─── QUESTION SCREEN ─── */
+.prog-wrap{margin-bottom:20px}
+.prog-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.prog-track{height:3px;background:var(--bg3);border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .4s ease}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px}
+.q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.q-tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:100px;background:rgba(88,166,255,.12);color:var(--accent);border:1px solid rgba(88,166,255,.25)}
+.q-diff{display:flex;gap:3px}
+.dd{width:8px;height:8px;border-radius:50%;background:var(--bg4)}
+.dd.on{background:var(--accent)}
+.q-context{background:var(--bg3);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:18px;font-size:14px;color:var(--text2);line-height:1.7}
+.q-text{font-size:18px;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:22px}
+.opts{display:grid;gap:8px;margin-bottom:20px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:14px;cursor:pointer;text-align:left;width:100%;transition:all .15s;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--bg4)}
+.opt.sel{border-color:var(--accent);background:rgba(88,166,255,.1)}
+.opt.correct{border-color:var(--success)!important;background:rgba(63,185,80,.1)!important;color:var(--success)}
+.opt.wrong{border-color:var(--danger)!important;background:rgba(248,81,73,.1)!important;color:var(--danger)}
+.opt:disabled{cursor:not-allowed}
+.opt-ltr{min-width:26px;height:26px;border-radius:7px;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0;margin-top:1px;transition:all .15s}
+.opt.sel .opt-ltr{background:rgba(88,166,255,.2);color:var(--accent);border-color:var(--accent)}
+.opt.correct .opt-ltr{background:rgba(63,185,80,.2);color:var(--success);border-color:var(--success)}
+.opt.wrong .opt-ltr{background:rgba(248,81,73,.2);color:var(--danger);border-color:var(--danger)}
+.q-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:13px 15px;font-size:14px;font-family:inherit;resize:vertical;min-height:96px;outline:none;line-height:1.6;transition:border-color .15s}
+.q-textarea:focus{border-color:var(--accent)}
+
+/* ─── FEEDBACK ─── */
+.feedback{border-radius:12px;padding:18px 20px;margin-bottom:18px;border-left:3px solid var(--success)}
+.feedback.fb-wrong{border-left-color:var(--danger)}
+.feedback.fb-partial{border-left-color:var(--warn)}
+.fb-badge{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--success);margin-bottom:8px}
+.feedback.fb-wrong .fb-badge{color:var(--danger)}
+.feedback.fb-partial .fb-badge{color:var(--warn)}
+.fb-exp{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:12px}
+.fb-act-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:6px}
+.fb-act{font-size:13px;color:var(--text2);background:var(--bg3);border-radius:8px;padding:10px 13px;line-height:1.6;border:1px solid var(--border)}
+.fb-act b{color:var(--accent2);font-weight:500}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+.btn-primary{background:var(--accent);color:#0d1117}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg4);color:var(--text)}
+.btn-ghost{background:transparent;color:var(--text2)}
+.btn-ghost:hover{color:var(--text)}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ─── HISTORY ─── */
+.hist-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px}
+.hi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.hi-date{font-size:11px;color:var(--text3)}
+.hi-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:100px}
+.hi-badge.c{background:rgba(63,185,80,.15);color:var(--success)}
+.hi-badge.w{background:rgba(248,81,73,.15);color:var(--danger)}
+.hi-badge.p{background:rgba(210,153,34,.15);color:var(--warn)}
+.hi-q{font-size:14px;color:var(--text);line-height:1.4}
+.hi-meta{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ─── SKILLS ─── */
+.skill-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.skill-name{font-size:13px;color:var(--text2);min-width:170px}
+.skill-track{flex:1;height:6px;background:var(--bg3);border-radius:100px;overflow:hidden}
+.skill-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.skill-pct{font-size:12px;color:var(--text3);min-width:36px;text-align:right}
+
+/* ─── SUMMARY ─── */
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center}
+.summary-pct{font-size:56px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.sum-cell{background:var(--bg3);border-radius:10px;padding:14px;text-align:center}
+.sum-val{font-size:20px;font-weight:700;color:var(--text)}
+.sum-lbl{font-size:11px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--bg2);border:1px solid var(--gold);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;max-width:280px;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none}
+#toast.show{transform:translateY(0);opacity:1}
+.toast-ico{font-size:20px}
+.toast-body{font-size:13px;color:var(--text)}
+.toast-body b{display:block;color:var(--gold);font-size:13px;margin-bottom:1px}
+
+/* ─── EMPTY STATE ─── */
+.empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:15px}
+
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:22px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:7px;display:block}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 13px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--accent)}
+.form-select{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 13px;font-size:14px;font-family:inherit;outline:none;cursor:pointer}
+.form-select:focus{border-color:var(--accent)}
+textarea.form-input{resize:vertical;min-height:72px;line-height:1.6}
+.tipo-row{display:flex;gap:8px;margin-bottom:16px}
+.tipo-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
+.tipo-btn.sel{border-color:var(--accent);background:rgba(88,166,255,.12);color:var(--accent)}
+.ops-grid{display:grid;gap:8px;margin-bottom:10px}
+.op-row{display:flex;gap:8px;align-items:center}
+.op-ltr{min-width:28px;height:28px;border-radius:7px;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+.op-radio{accent-color:var(--accent);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+/* custom preguntas list */
+.cp-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
+.cp-item-text{flex:1}
+.cp-q{font-size:13px;color:var(--text);line-height:1.4}
+.cp-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.cp-del{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px;transition:all .15s;flex-shrink:0}
+.cp-del:hover{background:rgba(248,81,73,.15);color:var(--danger)}
+/* auto-gen badge */
+.autogen-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;background:rgba(163,113,247,.15);color:var(--accent2);border:1px solid rgba(163,113,247,.3)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:580px){
+  #stats-bar{grid-template-columns:repeat(2,1fr)}
+  .q-text{font-size:16px}
+  .q-card{padding:20px 16px}
+  .welcome-hero{padding:22px 18px}
+  .welcome-hero h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">M</div>
+    <div class="logo-name">Mente<span>Ágil</span></div>
+  </div>
+  <nav>
+    <button class="nav-btn active" id="nb-inicio" onclick="goScreen('inicio')">Inicio</button>
+    <button class="nav-btn" id="nb-historial" onclick="goScreen('historial')">Historial</button>
+    <button class="nav-btn" id="nb-habilidades" onclick="goScreen('habilidades')">Habilidades</button>
+    <button class="nav-btn" id="nb-agregar" onclick="goScreen('agregar')">+ Agregar</button>
+  </nav>
+</header>
+
+<div id="stats-bar">
+  <div class="sc"><div class="sc-val" id="sv-racha">0</div><div class="sc-lbl">Racha días</div></div>
+  <div class="sc"><div class="sc-val gold" id="sv-pts">0</div><div class="sc-lbl">Puntos</div></div>
+  <div class="sc"><div class="sc-val green" id="sv-prec">—</div><div class="sc-lbl">Precisión</div></div>
+  <div class="sc"><div class="sc-val" id="sv-hoy">0</div><div class="sc-lbl">Hoy</div></div>
+</div>
+
+<!-- INICIO -->
+<div class="screen active" id="screen-inicio">
+  <div class="welcome-hero">
+    <h1>Entrena tu mente,<br><em>cada día más fuerte</em></h1>
+    <p>Programa personalizado de ejercicios cognitivos diseñado para adultos de 55+ años. Mejora tu memoria, lógica, comprensión y vocabulario.</p>
+  </div>
+
+  <div class="section-lbl">Área de entrenamiento</div>
+  <div class="areas-wrap" id="areas-wrap">
+    <button class="area-chip sel" data-area="mixto" onclick="selArea(this)">🧠 Mixto (recomendado)</button>
+    <button class="area-chip" data-area="memoria" onclick="selArea(this)">💾 Memoria</button>
+    <button class="area-chip" data-area="lectura" onclick="selArea(this)">📖 Comprensión lectora</button>
+    <button class="area-chip" data-area="logica" onclick="selArea(this)">🔢 Lógica y razonamiento</button>
+    <button class="area-chip" data-area="lenguaje" onclick="selArea(this)">🗣️ Lenguaje y vocabulario</button>
+    <button class="area-chip" data-area="atencion" onclick="selArea(this)">🎯 Atención y concentración</button>
+    <button class="area-chip" data-area="creatividad" onclick="selArea(this)">✨ Pensamiento creativo</button>
+  </div>
+
+  <div class="section-lbl">Dificultad</div>
+  <div class="diff-row">
+    <button class="diff-chip" id="dc-facil" onclick="selDiff('facil')">Fácil</button>
+    <button class="diff-chip sel" id="dc-medio" onclick="selDiff('medio')">Medio</button>
+    <button class="diff-chip" id="dc-dificil" onclick="selDiff('dificil')">Difícil</button>
+  </div>
+
+  <button class="btn btn-primary" style="font-size:16px;padding:13px 36px" onclick="iniciarSesion()">Comenzar sesión →</button>
+</div>
+
+<!-- PREGUNTAS -->
+<div class="screen" id="screen-pregunta">
+  <div class="prog-wrap">
+    <div class="prog-meta">
+      <span id="prog-txt">Pregunta 1 de 10</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-header">
+      <span class="q-tag" id="q-tag">—</span>
+      <div class="q-diff" id="q-diff"></div>
+    </div>
+    <div id="q-context" class="q-context" style="display:none"></div>
+    <div class="q-text" id="q-text">Cargando…</div>
+    <div class="opts" id="opts-container"></div>
+    <textarea id="q-textarea" class="q-textarea" style="display:none" placeholder="Escribe tu respuesta aquí…" rows="4"></textarea>
+    <div id="feedback-box" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-verificar" onclick="verificar()" disabled>Verificar respuesta</button>
+      <button class="btn btn-primary" id="btn-siguiente" onclick="siguiente()" style="display:none">Siguiente →</button>
+      <button class="btn btn-ghost" onclick="saltar()">Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="screen" id="screen-historial">
+  <div style="font-size:18px;font-weight:700;margin-bottom:16px">Historial de respuestas</div>
+  <div id="historial-lista"></div>
+</div>
+
+<!-- HABILIDADES -->
+<div class="screen" id="screen-habilidades">
+  <div style="font-size:18px;font-weight:700;margin-bottom:6px">Tus habilidades cognitivas</div>
+  <div style="font-size:14px;color:var(--text2);margin-bottom:24px">Progreso acumulado por área de entrenamiento.</div>
+  <div id="skills-bars"></div>
+  <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border)">
+    <div class="section-lbl" style="margin-bottom:12px">Recomendaciones personalizadas</div>
+    <div id="recs-box"></div>
+  </div>
+</div>
+
+
+<!-- AGREGAR PREGUNTA -->
+<div class="screen" id="screen-agregar">
+  <div style="font-size:18px;font-weight:700;margin-bottom:4px">Agregar mis propias preguntas</div>
+  <div style="font-size:14px;color:var(--text2);margin-bottom:20px">Tus preguntas se guardan localmente y se mezclan con las demás en cada sesión.</div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px">
+    <div class="form-group">
+      <label class="form-label">Área cognitiva</label>
+      <select class="form-select" id="nq-area">
+        <option value="memoria">💾 Memoria</option>
+        <option value="lectura">📖 Comprensión lectora</option>
+        <option value="logica">🔢 Lógica y razonamiento</option>
+        <option value="lenguaje">🗣️ Lenguaje y vocabulario</option>
+        <option value="atencion">🎯 Atención y concentración</option>
+        <option value="creatividad">✨ Pensamiento creativo</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Dificultad</label>
+      <select class="form-select" id="nq-diff">
+        <option value="facil">Fácil</option>
+        <option value="medio" selected>Medio</option>
+        <option value="dificil">Difícil</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de pregunta</label>
+      <div class="tipo-row">
+        <button class="tipo-btn sel" id="tipo-opcion" onclick="selTipo('opcion')">Opción múltiple</button>
+        <button class="tipo-btn" id="tipo-texto" onclick="selTipo('texto')">Respuesta libre</button>
+      </div>
+    </div>
+    <div class="form-group" id="nq-ctx-group">
+      <label class="form-label">Contexto / párrafo (opcional)</label>
+      <textarea class="form-input" id="nq-ctx" rows="3" placeholder="Si tu pregunta necesita un párrafo de contexto, escríbelo aquí…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pregunta <span style="color:var(--danger)">*</span></label>
+      <textarea class="form-input" id="nq-pregunta" rows="2" placeholder="Escribe la pregunta aquí…"></textarea>
+    </div>
+    <div id="nq-opciones-wrap">
+      <label class="form-label">Opciones de respuesta — selecciona la correcta con el círculo</label>
+      <div class="ops-grid" id="nq-ops-grid">
+        <div class="op-row"><span class="op-ltr">A</span><input type="radio" name="nq-correcta" class="op-radio" value="0" checked><input type="text" class="form-input" id="nq-op0" placeholder="Opción A…"></div>
+        <div class="op-row"><span class="op-ltr">B</span><input type="radio" name="nq-correcta" class="op-radio" value="1"><input type="text" class="form-input" id="nq-op1" placeholder="Opción B…"></div>
+        <div class="op-row"><span class="op-ltr">C</span><input type="radio" name="nq-correcta" class="op-radio" value="2"><input type="text" class="form-input" id="nq-op2" placeholder="Opción C…"></div>
+        <div class="op-row"><span class="op-ltr">D</span><input type="radio" name="nq-correcta" class="op-radio" value="3"><input type="text" class="form-input" id="nq-op3" placeholder="Opción D…"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Explicación de la respuesta correcta <span style="color:var(--danger)">*</span></label>
+      <textarea class="form-input" id="nq-exp" rows="2" placeholder="¿Por qué es correcta esta respuesta? Da una explicación breve…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Actividad sugerida (opcional)</label>
+      <input type="text" class="form-input" id="nq-act" placeholder="Actividad práctica para reforzar esta habilidad…">
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-primary" onclick="guardarNuevaPregunta()">Guardar pregunta</button>
+      <button class="btn btn-secondary" onclick="limpiarFormulario()">Limpiar</button>
+    </div>
+    <div id="nq-msg" style="margin-top:12px;font-size:13px;display:none"></div>
+  </div>
+
+  <div style="font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+    <span>Mis preguntas guardadas</span>
+    <span id="nq-count" style="font-size:13px;color:var(--text2)">0 preguntas</span>
+  </div>
+  <div id="cp-lista"></div>
+</div>
+
+<!-- RESUMEN -->
+<div class="screen" id="screen-resumen">
+  <div class="summary-card">
+    <div style="font-size:40px;margin-bottom:12px" id="sum-emoji">🏆</div>
+    <div style="font-size:22px;font-weight:700;margin-bottom:16px">Sesión completada</div>
+    <div class="summary-pct" id="sum-pct">0%</div>
+    <div style="font-size:14px;color:var(--text2);margin-top:8px" id="sum-txt">—</div>
+    <div class="summary-grid">
+      <div class="sum-cell"><div class="sum-val" id="sum-correctas">0</div><div class="sum-lbl">Correctas</div></div>
+      <div class="sum-cell"><div class="sum-val" id="sum-total">0</div><div class="sum-lbl">Total</div></div>
+      <div class="sum-cell"><div class="sum-val" id="sum-puntos">0</div><div class="sum-lbl">Puntos</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="nuevaSesion()">Nueva sesión</button>
+      <button class="btn btn-secondary" onclick="goScreen('habilidades')">Ver habilidades</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div id="toast">
+  <div class="toast-ico" id="ti">🏆</div>
+  <div class="toast-body" id="tb"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// BASE DE PREGUNTAS — EMBEBIDAS EN EL ARCHIVO
+// ════════════════════════════════════════════
+const DB = {
+
+memoria: {
+  facil: [
+    {t:"opcion",q:"¿Cuál de estas listas de palabras está en el mismo orden que la que acabas de leer? (Memoriza: SOL, CASA, PERRO, ÁRBOL)",ops:["SOL, CASA, PERRO, ÁRBOL","CASA, SOL, ÁRBOL, PERRO","PERRO, ÁRBOL, SOL, CASA","SOL, ÁRBOL, CASA, PERRO"],r:0,exp:"Ejercitar la memoria a corto plazo fortalece el hipocampo. Repetir mentalmente listas en voz baja mejora su retención.",act:"Cada mañana memoriza 5 objetos que veas en tu cocina. Al mediodía intenta recordarlos sin mirar."},
+    {t:"opcion",q:"Lee esta secuencia y memorízala: ROJO, VERDE, AZUL, AMARILLO. ¿Cuál era el tercer color?",ops:["Verde","Azul","Rojo","Amarillo"],r:1,exp:"El tercer elemento de una serie corta es el más fácil de perder. Visualizar cada color como un objeto ayuda a fijar la secuencia.",act:"Practica el juego de la secuencia de colores con un familiar. Agrega un color nuevo cada vez."},
+    {t:"opcion",q:"¿Cuántas veces aparece la letra 'A' (sin acento) en esta frase: 'LA MAÑANA ES MÁS FRESCA QUE LA TARDE'?",ops:["4","5","6","7"],r:3,exp:"El conteo de letras específicas en un texto activa la atención selectiva. En la frase hay 7 letras A sin acento: LA, MA-ÑA-NA, FRES-CA, LA, TA-RDE. La Á (con acento) de MÁS no se cuenta.",act:"Elige un párrafo del periódico y cuenta cuántas veces aparece una vocal específica. Aumenta el tamaño del texto con el tiempo."},
+    {t:"opcion",q:"Memoriza este número de teléfono: 55-3421-7890. ¿Cuáles son los últimos 4 dígitos?",ops:["3421","7890","5534","2178"],r:1,exp:"La memoria de números se beneficia de agruparlos en bloques (chunking). El cerebro procesa mejor 3-4 dígitos a la vez.",act:"Ejercítate memorizando el teléfono de un familiar diferente cada semana sin guardarlo en el celular."},
+    {t:"opcion",q:"Mira esta lista por 5 segundos y cierra los ojos: PLÁTANO, LECHE, PAN, JABÓN, CAFÉ. ¿Qué faltaría si quito el segundo elemento?",ops:["Plátano","Leche","Pan","Jabón"],r:1,exp:"Identificar elementos faltantes en una lista entrena la memoria declarativa, esencial para la vida cotidiana.",act:"Cuando hagas una lista de supermercado, intenta recordarla de memoria antes de confirmarla. Poco a poco alarga la lista."},
+    {t:"texto",q:"Memoriza este poema corto: 'En el mar la vida es más sabrosa, más hermosa, más risueña.' Escríbelo de memoria como puedas.",exp:"La memorización de versos activa múltiples áreas del cerebro: ritmo, semántica y fonología. La poesía es un excelente gimnasio mental.",act:"Memoriza un refrán o verso corto cada semana. Recítalo antes de dormir y al despertar para reforzarlo."},
+    {t:"opcion",q:"¿Qué animal NO estaba en esta lista? (La lista era: GATO, PERRO, PÁJARO, PEZ, CONEJO)",ops:["Gato","Serpiente","Conejo","Pez"],r:1,exp:"Detectar elementos ausentes requiere que el cerebro reconstruya la lista original desde la memoria, fortaleciendo la evocación activa.",act:"Pídele a un familiar que te diga una lista de 6 objetos. Espera 5 minutos y escribe los que recuerdes."},
+    {t:"opcion",q:"Memoriza: Mi dirección favorita es Calle Flores #47, Col. Jardines. ¿Cuál es el número de la calle?",ops:["74","47","37","43"],r:1,exp:"Los números dentro de frases son más difíciles de retener porque el cerebro los procesa diferente al texto. Visualizar el número como imagen ayuda.",act:"Intenta recordar tu código postal, el número de tu credencial o algún número importante sin consultarlo. Ejercita la memoria numérica."},
+    {t:"opcion",q:"¿Cuál de estos colores mencioné primero en esta pregunta? Los colores son: MORADO, NARANJA, TURQUESA, VINO.",ops:["Naranja","Vino","Morado","Turquesa"],r:2,exp:"El 'efecto de primacía' indica que el cerebro tiende a recordar mejor los primeros elementos de una lista. Ser consciente de este efecto ayuda a compensarlo.",act:"Al presentarte a nuevas personas, repite su nombre inmediatamente: 'Mucho gusto, [nombre].' Esto activa la codificación activa."},
+    {t:"opcion",q:"Lee despacio: El médico recetó 3 medicamentos: uno rojo por la mañana, uno blanco al mediodía y uno azul por la noche. ¿De qué color es el medicamento del mediodía?",ops:["Rojo","Azul","Blanco","Verde"],r:2,exp:"Recordar instrucciones secuenciales es una función crítica de la memoria procedimental. Asociar acciones a momentos del día mejora el cumplimiento.",act:"Crea una rutina de medicamentos o actividades asociando cada una a un objeto o color visual en tu hogar."},
+  ],
+  medio: [
+    {t:"opcion",q:"Lee esta historia y responde: 'Don Carlos, de 60 años, salió el martes a comprar pan y leche. Olvidó la leche pero trajo 3 bolillos y un periódico.' ¿Qué día salió Don Carlos?",ops:["Lunes","Martes","Miércoles","Jueves"],r:1,exp:"La memoria episódica guarda 'qué, cuándo y dónde'. Retener detalles temporales requiere atención consciente al momento de leer.",act:"Lleva un diario breve de 3 líneas cada noche: qué hiciste, a qué hora y con quién. Reléelo días después para entrenar la memoria episódica."},
+    {t:"opcion",q:"Memoriza: 7, 14, 21, 28, 35. ¿Cuál sería el siguiente número de la serie si la continúas?",ops:["40","42","44","45"],r:1,exp:"La memoria procedimental se activa al reconocer patrones. Las series de múltiplos son un excelente ejercicio de memoria de trabajo y razonamiento.",act:"Practica recitar tablas de multiplicar saltándote números (3, 6, 9...) mientras caminas. El movimiento mejora la retención."},
+    {t:"texto",q:"Lee esta lista UNA sola vez y luego escribe todos los que recuerdes: MARIPOSA, TELESCOPIO, CANELA, GUITARRA, ESPERANZA, VOLCÁN, CARTERO, LINTERNA.",exp:"Ocho palabras de categorías distintas exigen al hipocampo organizar información sin estructura. Intentar crear una historia con ellas mejora la retención hasta un 40%.",act:"Usa la técnica de 'palacio de la memoria': imagina tu casa y coloca cada palabra en un cuarto diferente. Recorre el palacio mentalmente para recordar."},
+    {t:"opcion",q:"Historia: María tiene 3 hijos: Luis (el mayor), Ana (la del medio) y Toño (el menor). Luis tiene 12 años más que Toño, y Ana tiene 6 años más que Toño. Si Toño tiene 10 años, ¿cuántos tiene Ana?",ops:["14","16","18","20"],r:1,exp:"Este tipo de problema activa la memoria de trabajo y el razonamiento relacional. Mantener múltiples datos en mente simultáneamente es un ejercicio de alta demanda cognitiva.",act:"Juega al 'árbol genealógico' de tu familia: dibuja las relaciones de edad y repásalo mentalmente cada semana añadiendo más parientes."},
+    {t:"opcion",q:"¿Cuál de estas frases NO pertenece a un refrán mexicano conocido?",ops:["Camarón que se duerme, se lo lleva la corriente","Al mal tiempo, buena cara","Los árboles que crecen rápido, no dan buena sombra","Más vale tarde que nunca"],r:2,exp:"Distinguir entre frases auténticas y falsas activa la memoria semántica y el pensamiento crítico. Los refranes son una poderosa herramienta de memoria cultural.",act:"Aprende un refrán mexicano nuevo cada semana. Compártelo con alguien explicando su significado para reforzar la memorización."},
+    {t:"opcion",q:"Memoriza: La cita es el JUEVES 15 a las 3:30 PM en el consultorio del Dr. González, piso 4, oficina 12. ¿En qué piso es la cita?",ops:["2","3","4","5"],r:2,exp:"Recordar información multidimensional (día, hora, lugar, número) entrena la memoria prospectiva, crucial para la independencia en la vida diaria.",act:"Escribe tus citas importantes en papel (no sólo en el teléfono) y léelas en voz alta. El proceso motor de escribir refuerza la memoria."},
+    {t:"opcion",q:"Lee: En el mercado había 5 puestos: frutas, verduras, carnes, pan y especias. El puesto de carnes estaba entre el de verduras y el de pan. ¿Qué puesto estaba al lado del de carnes?",ops:["Solo frutas","Verduras y pan","Solo especias","Frutas y especias"],r:1,exp:"Visualizar distribuciones espaciales activa el hipocampo y la corteza parietal, áreas esenciales para la memoria topográfica y la orientación.",act:"Cuando visites un lugar nuevo, intenta dibujar de memoria el mapa del lugar al llegar a casa. Esto refuerza la memoria espacial."},
+    {t:"texto",q:"Memoriza este número: 748-291-3065. Espera 30 segundos haciendo otra cosa, luego escríbelo de memoria.",exp:"La retención de números largos mejora con técnicas de agrupamiento. Dividir 748-291-3065 en tres bloques reduce la carga cognitiva.",act:"Cada semana memoriza un número de teléfono de un familiar sin guardarlo en tu celular. Márcalo de memoria cuando necesites llamar."},
+  ],
+  dificil: [
+    {t:"texto",q:"Lee este párrafo UNA sola vez: 'El general Morelos nació en Valladolid en 1765, fue sacerdote antes de unirse a la Independencia en 1810 y fue fusilado en 1815. Sus campañas militares abarcaron los estados de Michoacán, Guerrero y Oaxaca.' Cierra los ojos y escribe todos los datos que recuerdes.",exp:"La memoria episódica de alta densidad informativa requiere organizar datos en categorías: persona, fechas, lugares, acciones. La neurociencia llama a esto 'codificación profunda'.",act:"Lee un artículo de historia o ciencia cada día y escribe un resumen de memoria 10 minutos después. Compara y evalúa tu retención."},
+    {t:"opcion",q:"Memoriza: ALFA-7, BETA-3, GAMMA-5, DELTA-9. ¿Qué número corresponde a GAMMA?",ops:["3","5","7","9"],r:1,exp:"Asociar letras griegas a números activa la memoria asociativa, que conecta elementos sin relación natural. Las personas bilingües o con estudios tienen ventaja aquí.",act:"Crea un sistema de códigos personal (por ejemplo, los meses del año asociados a colores) y practica recordar el sistema cada semana."},
+    {t:"texto",q:"Lee esta lista dos veces y espera 1 minuto: DIAMANTE, NOVIEMBRE, CATORCE, CATEDRAL, MURCIÉLAGO, ECUADOR, PLATINO, BICICLETA, FILOSOFÍA, HORIZONTE. Luego escríbelos todos sin ver.",exp:"Recordar 10 palabras sin relación semántica es una prueba clásica de memoria verbal (similar al test de Rey). Un adulto promedio recuerda 6-7. Con técnicas de visualización se puede llegar a 10.",act:"Practica la técnica de 'encadenamiento': crea una historia absurda que incluya todas las palabras en orden. La narrativa mejora la retención a largo plazo."},
+    {t:"opcion",q:"Historia compleja: La señora Josefina tiene 4 nietos. El mayor estudia ingeniería, el segundo toca el piano, la tercera practica natación y el menor aún va al kínder. Si el que toca piano tiene 15 años y el mayor tiene 7 años más, ¿cuántos años tiene el nieto mayor?",ops:["20","21","22","23"],r:2,exp:"Resolver problemas con múltiples variables entrena la memoria de trabajo, que en adultos mayores es la función cognitiva que más se beneficia del ejercicio mental.",act:"Juega ajedrez o damas con algún familiar. Estos juegos requieren mantener múltiples posibilidades en mente simultáneamente."},
+  ]
+},
+
+lectura: {
+  facil: [
+    {t:"opcion",ctx:"El café es una bebida que se prepara con los granos tostados y molidos de la planta Coffea. México es el undécimo productor mundial de café y el estado de Chiapas produce más del 40% del café nacional. La bebida contiene cafeína, que estimula el sistema nervioso central.",q:"Según el texto, ¿qué estado produce la mayor parte del café de México?",ops:["Veracruz","Oaxaca","Chiapas","Guerrero"],r:2,exp:"La comprensión lectora literal requiere identificar información explícita en el texto. Subrayar mentalmente los datos clave mientras lees mejora esta habilidad.",act:"Lee el periódico o una revista cada mañana. Después de cada artículo, intenta resumir en 1 oración el dato más importante."},
+    {t:"opcion",ctx:"La siesta es una costumbre mediterránea y latinoamericana que consiste en descansar brevemente después de la comida del mediodía. Estudios científicos han demostrado que una siesta de 20 minutos mejora la concentración, el estado de ánimo y la memoria a corto plazo. Sin embargo, dormir más de 30 minutos puede producir inercia del sueño, es decir, una sensación de atontamiento al despertar.",q:"¿Cuánto tiempo debe durar una siesta para ser beneficiosa, según el texto?",ops:["10 minutos","20 minutos","45 minutos","1 hora"],r:1,exp:"La lectura de textos informativos mejora cuando el lector busca activamente los datos cuantitativos. Los números son anclas cognitivas que facilitan la retención.",act:"Lee artículos de salud o bienestar y aplica lo que aprendes. La lectura funcional (leer para actuar) mejora mucho más la comprensión que la lectura pasiva."},
+    {t:"opcion",ctx:"La mariposa monarca migra cada año desde Canadá y Estados Unidos hasta los bosques de oyamel en Michoacán y el Estado de México, recorriendo hasta 4,500 kilómetros. Este fenómeno ocurre entre octubre y noviembre y ha sido declarado Patrimonio Cultural Inmaterial por la UNESCO.",q:"¿Qué declaración ha recibido la migración de la mariposa monarca?",ops:["Reserva de la Biosfera","Patrimonio Cultural Inmaterial de la UNESCO","Parque Nacional","Zona de Protección Especial"],r:1,exp:"La comprensión de textos informativos requiere distinguir entre hechos (datos, cifras, reconocimientos) y opiniones. Identificar categorías semánticas mejora la retención.",act:"Lee un artículo sobre naturaleza o México cada semana. Busca el artículo original de donde vienen los datos para profundizar tu comprensión."},
+    {t:"opcion",ctx:"Los chiles en nogada son un platillo típico mexicano que se prepara en temporada de septiembre, cuando los chiles poblanos están en su mejor momento. Llevan picadillo de carne, frutas y especias, se cubren con nogada (salsa de nuez) y se adornan con granada y perejil, representando los colores de la bandera mexicana.",q:"¿Qué representan los colores del platillo chiles en nogada?",ops:["Las estaciones del año","Los colores de la bandera mexicana","Las regiones de Puebla","Los ingredientes principales"],r:1,exp:"Comprender el significado simbólico dentro de un texto requiere inferencia básica, que va más allá de la comprensión literal. Este nivel cognitivo se llama comprensión interpretativa.",act:"Cuando comas un platillo típico mexicano, investiga su historia y significado. La lectura contextualizada con experiencias vividas se retiene hasta 3 veces mejor."},
+    {t:"opcion",ctx:"El agua representa el 60% del peso corporal de un adulto. Beber entre 6 y 8 vasos de agua al día ayuda a mantener la temperatura corporal, transportar nutrientes y eliminar toxinas. La deshidratación leve (pérdida del 2% del agua corporal) puede causar dolor de cabeza, fatiga y dificultad para concentrarse.",q:"¿Qué síntomas puede causar la deshidratación leve según el texto?",ops:["Fiebre alta y mareos","Dolor de cabeza, fatiga y dificultad para concentrarse","Pérdida de apetito y sueño","Calambres musculares y visión borrosa"],r:1,exp:"Identificar efectos o consecuencias en un texto es una habilidad lectora de nivel medio. Relacionar causa-efecto activa el razonamiento lógico y la memoria semántica.",act:"Lee las instrucciones o advertencias del prospecto de tus medicamentos. Es un excelente ejercicio de comprensión lectora funcional y muy útil para tu salud."},
+    {t:"opcion",ctx:"El Popocatépetl es un volcán activo ubicado en los límites de los estados de Puebla, México y Morelos. Con 5,452 metros de altura, es el segundo pico más alto de México. Su nombre proviene del náhuatl y significa 'montaña que humea'. Junto al Iztaccíhuatl, forma parte de la leyenda del guerrero y la princesa.",q:"¿Qué significa 'Popocatépetl' en náhuatl?",ops:["Montaña nevada","Montaña que humea","Montaña sagrada","Montaña dormida"],r:1,exp:"Retener definiciones de palabras en otro idioma activa la memoria lexical. La etimología (origen de las palabras) es una poderosa herramienta para ampliar el vocabulario.",act:"Aprende el origen náhuatl de 3 nombres de lugares mexicanos por semana: Tenochtitlan, Tlaxcala, Coyoacán. La historia y la lengua se refuerzan mutuamente."},
+  ],
+  medio: [
+    {t:"opcion",ctx:"La lectura en voz alta tiene beneficios cognitivos que van más allá de la lectura silenciosa. Activa simultáneamente las áreas visuales, auditivas y motoras del cerebro, creando lo que los neurocientíficos llaman 'efecto de producción'. Esto significa que las palabras leídas en voz alta se recuerdan hasta el doble que las leídas en silencio. Además, mejora la dicción, la respiración y puede reducir el estrés.",q:"¿Qué nombre le dan los neurocientíficos al fenómeno de recordar mejor lo leído en voz alta?",ops:["Efecto de resonancia","Efecto de producción","Efecto de modulación","Efecto de amplificación"],r:1,exp:"Los textos académicos o científicos requieren identificar terminología específica. La lectura activa —subrayar, anotar— es más eficiente que releer el texto completo.",act:"Lee en voz alta al menos 10 minutos al día: noticias, recetas, cartas. Esto activa más áreas cerebrales que la lectura silenciosa y mejora la comprensión."},
+    {t:"opcion",ctx:"El matemático y filósofo Blaise Pascal inventó una de las primeras calculadoras mecánicas a los 19 años para ayudar a su padre con los cálculos fiscales. La llamó 'Pascalina'. También realizó importantes contribuciones a la teoría de la probabilidad y la física de fluidos. Murió a los 39 años, pero su legado persiste en el lenguaje de programación que lleva su nombre.",q:"¿Por qué Pascal inventó la calculadora mecánica?",ops:["Para ganar una competencia científica","Para ayudar a su padre con cálculos fiscales","Para venderla al rey de Francia","Para resolver ecuaciones matemáticas complejas"],r:1,exp:"La comprensión de motivaciones en textos biográficos requiere leer con propósito: ¿por qué? ¿para qué? Esta habilidad inferencial es clave para la lectura crítica.",act:"Lee una biografía corta de un personaje histórico mexicano cada semana. Identifica sus motivaciones y compáralas con las tuyas. Esto activa el pensamiento crítico."},
+    {t:"opcion",ctx:"El síndrome del impostor es un fenómeno psicológico en el que una persona, a pesar de tener éxito objetivo, siente que no merece sus logros y teme ser 'descubierta' como un fraude. Fue descrito por primera vez en 1978 por las psicólogas Pauline Clance y Suzanne Imes. Se calcula que el 70% de las personas experimenta este síndrome en algún momento de su vida.",q:"¿Quiénes describieron por primera vez el síndrome del impostor?",ops:["Dos médicos europeos en 1960","Las psicólogas Clance e Imes en 1978","Un grupo de investigadores en Harvard en 1985","El psiquiatra Carl Jung en 1920"],r:1,exp:"La precisión en la lectura —recordar nombres, fechas y roles exactos— es una habilidad que se deteriora con la edad pero se mantiene con práctica constante.",act:"Cuando leas sobre un tema científico o psicológico, toma notas en papel con los datos más importantes: quién, cuándo, qué descubrió. Repásalas al día siguiente."},
+    {t:"opcion",ctx:"El mezcal es una bebida destilada mexicana elaborada a partir de diversas especies de agave. A diferencia del tequila, que solo se produce con agave azul en ciertas regiones, el mezcal puede elaborarse con más de 30 variedades de agave y en 9 estados de la República. Oaxaca produce el 85% del mezcal nacional. La palabra 'mezcal' proviene del náhuatl 'mexcalli', que significa 'agave cocido'.",q:"¿En cuántos estados de México se puede producir mezcal oficialmente?",ops:["5","7","9","12"],r:2,exp:"Los textos que contienen números comparativos (a diferencia de, puede elaborarse con más de) requieren atención especial para no confundir cantidades entre categorías similares.",act:"Lee las etiquetas de productos artesanales mexicanos como mezcal, queso o chocolate. Cada etiqueta es un pequeño texto informativo con datos geográficos e históricos."},
+    {t:"opcion",ctx:"La neuroplasticidad es la capacidad del cerebro para reorganizarse, formar nuevas conexiones neuronales y adaptarse a lo largo de toda la vida. Durante décadas, la ciencia creyó que el cerebro adulto era estático, pero investigaciones desde los años 90 demostraron que el aprendizaje continuo, el ejercicio físico y la estimulación intelectual generan nuevas neuronas incluso en personas mayores.",q:"¿Qué creía la ciencia sobre el cerebro adulto hasta los años 90?",ops:["Que era infinitamente adaptable","Que era estático y no cambiaba","Que perdía neuronas con cada aprendizaje","Que generaba neuronas solo durante el sueño"],r:1,exp:"Comprender el cambio de paradigma científico (antes se creía X, ahora se sabe Y) es un nivel avanzado de comprensión lectora que requiere procesar la negación y el contraste.",act:"Lee un artículo de divulgación científica cada semana (National Geographic, BBC Ciencia, Muy Interesante). La lectura científica es uno de los mejores ejercicios cognitivos."},
+    {t:"opcion",ctx:"El Día de Muertos es una festividad mexicana que se celebra los días 1 y 2 de noviembre. Tiene raíces prehispánicas, especialmente en las culturas azteca y otomí, y fue fusionada con las tradiciones católicas del Día de Todos los Santos durante la Conquista. En 2008, la UNESCO la declaró Patrimonio Cultural Inmaterial de la Humanidad. Las ofrendas incluyen flores de cempasúchil, fotografías, alimentos favoritos del difunto y velas.",q:"¿Qué culturas prehispánicas tienen mayor influencia en el Día de Muertos según el texto?",ops:["Maya y zapoteca","Azteca y otomí","Olmeca y tolteca","Mixteca y totonaca"],r:1,exp:"Identificar fuentes de influencia cultural en un texto requiere comprensión de relaciones históricas. Este tipo de lectura activa la memoria cultural y la comprensión de la identidad.",act:"Lee un libro o artículo sobre la historia de una tradición mexicana que practiques. Entender el origen de tus costumbres enriquece tanto la identidad como la memoria cultural."},
+  ],
+  dificil: [
+    {t:"opcion",ctx:"La inteligencia cristalizada, descrita por el psicólogo Raymond Cattell, se refiere al conjunto de conocimientos, habilidades y experiencias acumuladas a lo largo de la vida. A diferencia de la inteligencia fluida —que mide la capacidad de resolver problemas nuevos con rapidez y que tiende a declinar después de los 30 años— la inteligencia cristalizada continúa creciendo con la edad y alcanza su pico entre los 60 y 70 años. Esto explica por qué los adultos mayores suelen tomar decisiones más sabias que los jóvenes, aun cuando su velocidad de procesamiento sea menor.",q:"Según el texto, ¿qué tipo de inteligencia sigue creciendo con la edad y cuándo alcanza su punto máximo?",ops:["La inteligencia fluida, a los 30 años","La inteligencia cristalizada, entre los 60 y 70 años","Ambas tipos por igual, a los 50 años","La inteligencia cristalizada, a los 45 años"],r:1,exp:"Este texto requiere comprensión comparativa: dos conceptos con características contrastantes. Mantener la distinción entre inteligencia fluida y cristalizada mientras lees es un ejercicio de memoria de trabajo.",act:"Lee ensayos o artículos sobre psicología cognitiva y envejecimiento. Sitios como Psychology Today en español o la revista Mente y Cerebro son excelentes recursos."},
+    {t:"texto",ctx:"El principio de Pareto, también conocido como la regla 80/20, fue formulado por el economista italiano Vilfredo Pareto en 1896. Observó que el 80% de la tierra en Italia era propiedad del 20% de la población. Posteriormente, el consultor Joseph Juran generalizó este principio a múltiples campos: en los negocios, el 80% de los ingresos proviene del 20% de los clientes; en productividad, el 80% de los resultados proviene del 20% del esfuerzo. El principio no es una ley universal, sino una observación estadística recurrente.",q:"Explica con tus propias palabras qué es el principio de Pareto y da un ejemplo diferente al del texto.",exp:"La comprensión profunda requiere parafrasear y aplicar conceptos, no solo memorizarlos. Generar ejemplos propios demuestra comprensión genuina, no memorización superficial.",act:"Después de leer cualquier texto explicativo, escribe 3 oraciones resumiendo la idea principal y da un ejemplo propio. Esto transforma la lectura pasiva en aprendizaje activo."},
+    {t:"opcion",ctx:"La paradoja de Fermi plantea una pregunta filosófica y científica: dado que el universo tiene miles de millones de estrellas similares al Sol, muchas con planetas potencialmente habitables, y dado que algunas podrían tener civilizaciones más avanzadas que la nuestra, ¿por qué no hemos recibido ninguna señal de vida extraterrestre? El físico Enrico Fermi formuló esta paradoja en 1950 con una pregunta simple: '¿Dónde están todos?' Las respuestas van desde 'el espacio es demasiado grande' hasta 'las civilizaciones avanzadas se autodestruyen'.",q:"¿Cuál es la esencia de la paradoja de Fermi según el texto?",ops:["El universo no tiene condiciones para la vida","Existen evidencias de vida extraterrestre no publicadas","A pesar de la probabilidad de vida en el universo, no hemos encontrado señales de ella","Los planetas habitables están demasiado lejos para ser detectados"],r:2,exp:"Comprender paradojas requiere el nivel más alto de comprensión lectora: la comprensión crítica. Se deben integrar premisas, contradicciones y conclusiones en un marco lógico coherente.",act:"Lee un libro de divulgación científica al mes. Te recomendamos 'Cosmos' de Carl Sagan o 'Una breve historia del tiempo' de Stephen Hawking, disponibles en español."},
+  ]
+},
+
+logica: {
+  facil: [
+    {t:"opcion",q:"¿Cuál número falta en la serie? 2, 4, 6, 8, __, 12",ops:["9","10","11","14"],r:1,exp:"Las series aritméticas siguen una diferencia constante. En este caso +2 en cada paso. Reconocer patrones numéricos simples entrena el razonamiento inductivo.",act:"Cada mañana crea una serie numérica sencilla y dásela a alguien de tu familia para que la resuelva. El hábito de crear acertijos ejercita más el cerebro que resolverlos."},
+    {t:"opcion",q:"Si un perro tiene 4 patas y un pájaro tiene 2, ¿cuántas patas en total tienen 3 perros y 2 pájaros?",ops:["14","16","18","20"],r:1,exp:"Este problema activa el razonamiento aritmético simple y la planificación mental. Visualizar los animales y contar mentalmente activa áreas visuales y numéricas del cerebro.",act:"Invéntate problemas de conteo con objetos de tu casa. '¿Cuántas patas tienen todas las sillas de la cocina?' Cambia los objetos cada día."},
+    {t:"opcion",q:"Ana es más alta que Beto. Beto es más alto que Carmen. ¿Quién es el más bajo de los tres?",ops:["Ana","Beto","Carmen","Todos igual"],r:2,exp:"El razonamiento transitivo (si A>B y B>C, entonces A>C) es fundamental para el pensamiento lógico cotidiano y la toma de decisiones.",act:"Practica comparaciones de 3 objetos o personas en tu entorno: '¿Quién llegó primero, segundo y tercero?' Estos ejercicios fortalecen el razonamiento ordinal."},
+    {t:"opcion",q:"¿Qué número es el intruso en esta serie? 3, 6, 9, 12, 14, 18",ops:["6","9","14","18"],r:2,exp:"Identificar el elemento que rompe un patrón activa el pensamiento analítico y la detección de anomalías, habilidades esenciales para la resolución de problemas.",act:"Cuando hagas una lista o rutina, intencionalmente agrega un elemento que no encaje y pídele a alguien que lo encuentre. Es un excelente juego cognitivo para toda la familia."},
+    {t:"opcion",q:"Si hoy es miércoles, ¿qué día será pasado mañana?",ops:["Jueves","Viernes","Sábado","Domingo"],r:1,exp:"El razonamiento temporal secuencial parece sencillo pero requiere mantener la orientación en el tiempo. En adultos mayores, este tipo de ejercicio mantiene activo el sentido del tiempo.",act:"Practica calcular fechas mentalmente: '¿Qué fecha es en 3 semanas? ¿Qué día de la semana cae mi cumpleaños este año?' Evita siempre usar el teléfono para esto."},
+    {t:"opcion",q:"Un tren sale de la Ciudad de México a las 8:00 AM y llega a Guadalajara a las 2:00 PM. ¿Cuántas horas duró el viaje?",ops:["4 horas","5 horas","6 horas","7 horas"],r:2,exp:"Calcular intervalos de tiempo activa el razonamiento aritmético aplicado. Esta habilidad cotidiana mantiene activo el cerebro y promueve la autonomía.",act:"Calcula mentalmente el tiempo que dura cada actividad de tu día. '¿A qué hora debo salir si el evento es a las 5 PM y el trayecto dura 45 minutos?'"},
+    {t:"opcion",q:"¿Cuál de estas figuras es diferente a las demás? Cuadrado, Triángulo, Círculo, Rectángulo",ops:["Cuadrado","Triángulo","Círculo","Rectángulo"],r:2,exp:"El círculo es la única figura sin ángulos. Clasificar objetos por propiedades es un ejercicio de razonamiento categorial que activa el lóbulo frontal.",act:"Clasifica objetos de tu casa por diferentes criterios: forma, color, material, uso. Cambiar el criterio de clasificación entrena la flexibilidad cognitiva."},
+    {t:"opcion",q:"Si 5 naranjas cuestan $25 pesos, ¿cuánto cuestan 8 naranjas?",ops:["$35","$40","$45","$50"],r:1,exp:"La proporcionalidad directa es un razonamiento matemático cotidiano. Mantener esta habilidad preserva la autonomía económica y la capacidad de toma de decisiones.",act:"En el mercado, practica calcular mentalmente precios por unidad y totales antes de pagar. Evita usar la calculadora del teléfono para compras simples."},
+    {t:"opcion",q:"Completa el patrón: ○ ● ○ ○ ● ○ ○ ○ ● ¿Cuántos círculos vacíos hay entre cada círculo lleno?",ops:["1, 2, 3 (va aumentando)","Siempre 2","Siempre 1","2, 2, 2"],r:0,exp:"Reconocer patrones crecientes requiere no solo identificar la regla actual sino proyectar su evolución. Este nivel de abstracción es característico del pensamiento lógico avanzado.",act:"Crea patrones visuales con objetos de cocina (cucharas, tenedores) y pídele a un familiar que identifique la regla. Alternar entre crear y resolver patrones maximiza el beneficio."},
+    {t:"opcion",q:"En una familia, el padre tiene 30 años más que su hijo. Hace 5 años, el padre tenía el doble de la edad del hijo. ¿Cuántos años tiene el hijo actualmente?",ops:["25","30","35","40"],r:2,exp:"Los problemas de álgebra verbal requieren traducir palabras a ecuaciones mentalmente. La habilidad de abstraer relaciones temporales es un indicador clave de inteligencia fluida.",act:"Practica acertijos de edades con personas de tu familia. Son entretenidos, se pueden hacer en cualquier momento y ejercitan el razonamiento algebraico sin necesitar papel."},
+  ],
+  medio: [
+    {t:"opcion",q:"¿Cuál es el siguiente número en la serie? 1, 1, 2, 3, 5, 8, 13, __",ops:["18","20","21","25"],r:2,exp:"La serie de Fibonacci suma los dos anteriores: 8+13=21. Este patrón aparece en la naturaleza (girasoles, caracoles, piñas). Reconocerlo activa el pensamiento matemático avanzado.",act:"Busca imágenes de la espiral de Fibonacci en la naturaleza: girasoles, conchas de nautilo, galaxias. Conectar las matemáticas con el mundo visual enriquece el aprendizaje."},
+    {t:"opcion",q:"Si todos los A son B, y todos los B son C, ¿es verdad que todos los A son C?",ops:["Sí, siempre","No, nunca","Solo a veces","Depende de qué sean A, B y C"],r:0,exp:"Este es el silogismo clásico de Aristóteles. La lógica transitiva es la base del razonamiento deductivo. Toda conclusión válida debe seguir de premisas verdaderas mediante reglas formales.",act:"Practica silogismos cotidianos: 'Todos los mexicanos son americanos (del continente). Yo soy mexicano. Por lo tanto...' Encontrar falacias lógicas en noticias es un excelente ejercicio."},
+    {t:"opcion",q:"Un comerciante compra un artículo en $80 y lo vende con un 25% de ganancia. ¿En cuánto lo vende?",ops:["$90","$95","$100","$105"],r:2,exp:"El cálculo de porcentajes es una habilidad matemática aplicada esencial para la vida adulta. El 25% de $80 son $20, lo que suma $100 en total.",act:"Practica calcular el 15% (propina), 10%, 25% y 50% de diferentes cantidades mentalmente. Estos cálculos mentales mantienen activo el razonamiento numérico cotidiano."},
+    {t:"opcion",q:"En un estacionamiento hay 40 autos. El 30% son blancos, el 25% son negros y el resto son de otros colores. ¿Cuántos autos son de otros colores?",ops:["15","18","18","20"],r:1,exp:"Este problema requiere tres pasos: calcular porcentajes, sumarlos y restar del total. La planificación de pasos es una función ejecutiva que entrena el lóbulo prefrontal.",act:"Cuando vayas de compras, calcula mentalmente el descuento y el precio final antes de llegar a la caja. Esto ejercita el cálculo mental aplicado a la vida real."},
+    {t:"opcion",q:"¿Cuál figura completa correctamente la secuencia? Triángulo, Cuadrado, Pentágono, ___",ops:["Hexágono","Círculo","Rombo","Trapecio"],r:0,exp:"La serie de figuras geométricas aumenta el número de lados en 1 cada vez: 3, 4, 5, 6. Reconocer patrones basados en propiedades es razonamiento abstracto.",act:"Dibuja series de figuras geométricas y pídele a alguien que las continúe. Jugar con geometría visual mantiene activos los lóbulos parietal y occipital."},
+    {t:"opcion",q:"Un reloj se atrasa 2 minutos cada hora. Si lo pones en hora a las 12:00 PM, ¿qué hora marcará el reloj cuando en realidad sean las 6:00 PM?",ops:["5:48 PM","5:52 PM","5:56 PM","5:58 PM"],r:0,exp:"El reloj se atrasa 2 minutos por cada hora transcurrida. En 6 horas acumula 12 minutos de atraso (6×2=12). Cuando son las 6:00 PM reales, el reloj marca 5:48 PM (6:00 – 12 minutos).",act:"Practica problemas de tiempo: trayectos, duraciones, fechas. Antes de usar el GPS, calcula mentalmente cuánto tiempo tomarás en llegar a algún lugar conocido."},
+    {t:"opcion",q:"Si lanzas una moneda al aire 3 veces y cae cara las 3 veces, ¿cuál es la probabilidad de que en el cuarto lanzamiento salga cara?",ops:["Casi cero, ya salió muchas veces cara","100%, porque es la suerte del cuatro","50%, cada lanzamiento es independiente","25%, porque ya van 4 lanzamientos"],r:2,exp:"La falacia del jugador es creer que eventos pasados afectan a eventos futuros independientes. Cada lanzamiento de moneda tiene siempre 50% de probabilidad, sin importar el historial.",act:"Aprende sobre sesgos cognitivos comunes (falacia del jugador, sesgo de confirmación). Reconocerlos en tu vida cotidiana mejora la toma de decisiones."},
+  ],
+  dificil: [
+    {t:"opcion",q:"María miente los lunes, martes y miércoles. Dice la verdad todos los demás días. Ella dice: 'Ayer mentí.' ¿Qué día de la semana es hoy?",ops:["Lunes","Martes","Jueves","Viernes"],r:2,exp:"Este acertijo clásico requiere razonamiento hacia atrás. Si hoy es jueves (día de verdad), ayer fue miércoles (día de mentira), por lo que la afirmación 'ayer mentí' es verdadera y consistente.",act:"Resuelve acertijos lógicos de paradojas todos los días. El libro 'Cómo razonar' de Martin Gardner es una excelente fuente de acertijos lógicos clásicos."},
+    {t:"opcion",q:"En un cuarto hay 5 personas. Cada persona le da la mano a todas las demás exactamente una vez. ¿Cuántos apretones de manos ocurrieron en total?",ops:["10","12","15","20"],r:0,exp:"La fórmula es n(n-1)/2. Para 5 personas: 5×4/2=10. Este es un problema de combinatoria básica que aparece en muchos contextos: conexiones de red, torneos round-robin.",act:"Calcula este tipo de problemas para reuniones familiares o grupos de amigos. '¿Si en la reunión somos 8, cuántos saludos se dan si todos saludan a todos?'"},
+    {t:"opcion",q:"¿Cuál es el número de dígitos del resultado de 2 elevado a la potencia 10?",ops:["3","4","5","6"],r:1,exp:"2 elevado a la 10 es igual a 1,024. Este número tiene 4 dígitos. Para estimarlo mentalmente: 2^10 ≈ 1,000, que claramente tiene 4 dígitos (1-0-2-4).",act:"Aprende potencias de 2 hasta 2^15. Son fundamentales en informática y son un excelente ejercicio de memoria numérica y razonamiento exponencial."},
+    {t:"texto",q:"Resuelve este acertijo: Tres amigos, Alfredo, Bernardo y Carlos, tienen profesiones diferentes: médico, abogado e ingeniero. Alfredo no es médico. El médico es más joven que Carlos. Bernardo es mayor que Alfredo. ¿Qué profesión tiene cada uno?",exp:"Carlos es el médico (el médico es más joven que Carlos es imposible si Carlos fuera el médico, por lo tanto otro es el médico; pero el médico es más joven que Carlos, así que Carlos no es el médico: reconsiderando, el médico es el más joven). Alfredo no es médico, y si Bernardo es mayor que Alfredo, entonces Alfredo podría ser el médico si es el más joven. Respuesta: Alfredo=médico, Bernardo=ingeniero, Carlos=abogado.",act:"Practica lógica de deducción con el juego 'Clue' o con problemas de lógica de revistas de crucigramas. El razonamiento por eliminación es una habilidad ejecutiva de alto nivel."},
+  ]
+},
+
+lenguaje: {
+  facil: [
+    {t:"opcion",q:"¿Cuál es el sinónimo de la palabra ALEGRÍA?",ops:["Tristeza","Gozo","Enojo","Miedo"],r:1,exp:"El vocabulario activo (palabras que usamos) y pasivo (palabras que reconocemos) se mantiene mejor en adultos que practican lectura frecuente. Un vocabulario rico facilita la comunicación precisa.",act:"Aprende 3 palabras nuevas por semana con su significado, origen y un ejemplo. Úsalas conscientemente en conversaciones para transferirlas al vocabulario activo."},
+    {t:"opcion",q:"¿Cuál es el antónimo (contrario) de la palabra GENEROSO?",ops:["Amable","Tacaño","Humilde","Valiente"],r:1,exp:"Los antónimos activan redes semánticas que relacionan conceptos opuestos. Esta habilidad requiere flexibilidad mental y conocimiento del léxico.",act:"Al describir algo, practica pensar también en su contrario. Esto desarrolla la riqueza léxica y el pensamiento bidireccional."},
+    {t:"opcion",q:"¿Cuál de estas palabras está correctamente escrita?",ops:["Habia","Había","Haviá","Havía"],r:1,exp:"La ortografía correcta refleja el dominio lingüístico y se mantiene con lectura frecuente. El acento en 'había' indica que la sílaba tónica es 'bí'.",act:"Lee en papel o libros físicos con mayor frecuencia. El cerebro registra la ortografía visual de las palabras mejor cuando las ve correctamente escritas en forma impresa."},
+    {t:"opcion",q:"Completa el refrán: 'A caballo regalado...'",ops:["...no le mires el diente","...no se le busca defecto","...se le mira el pelo","...hay que cuidarlo mucho"],r:0,exp:"Los refranes son fórmulas culturales que ejercitan la memoria semántica y la cultura compartida. Completarlos activa la memoria a largo plazo y el sentido del lenguaje figurado.",act:"Recopila en un cuaderno los refranes que recuerdas de tu infancia. Investigar su significado y origen es un enriquecedor ejercicio de cultura y lenguaje."},
+    {t:"opcion",q:"¿Qué significa la palabra AUSCULTAR?",ops:["Escuchar con atención","Examinar con el estetoscopio","Buscar con cuidado","Hablar en voz baja"],r:1,exp:"El vocabulario médico y especializado se retiene mejor cuando se asocia con experiencias concretas (visitas al médico). La lectura en contexto es más eficiente que los diccionarios.",act:"Cuando el médico use un término que no conoces, pregunta su significado y anótalo. El vocabulario médico es especialmente útil y motivante para adultos mayores."},
+    {t:"opcion",q:"¿Cuál de estas palabras NO tiene relación semántica con las demás?",ops:["Clavel","Rosa","Margarita","Manzana"],r:3,exp:"La categorización semántica (agrupar palabras por significado) activa la memoria lexical y la corteza temporal izquierda. Detectar el intruso requiere análisis rápido de categorías.",act:"Juega con familiares al juego de 'categorías': elige una categoría (frutas, ciudades, nombres...) y cada persona dice una palabra de esa categoría sin repetir. Es un excelente ejercicio cognitivo."},
+    {t:"opcion",q:"¿Qué significa la expresión 'estar en las nubes'?",ops:["Viajar en avión","Estar distraído o soñando despierto","Estar muy feliz","Vivir en un lugar alto"],r:1,exp:"Las expresiones idiomáticas requieren comprensión figurativa, que activa zonas del cerebro distintas a la comprensión literal. La riqueza de lenguaje figurado es un indicador de salud cognitiva.",act:"Cada semana aprende el origen de una expresión popular mexicana: '¿De qué origen viene expresión como ponerse el saco, dar gato por liebre?' La etimología enriquece el lenguaje."},
+    {t:"opcion",q:"¿Cuál de estas palabras es un adverbio?",ops:["Corredor","Rápidamente","Azul","Saltar"],r:1,exp:"Identificar categorías gramaticales activa el conocimiento metalingüístico: la capacidad de pensar sobre el lenguaje. Esta habilidad mejora la escritura y la comunicación oral.",act:"Cuando leas, identifica conscientemente los adverbios (palabras que terminan en -mente). Reconocer clases de palabras mejora tanto la lectura como la expresión oral."},
+  ],
+  medio: [
+    {t:"opcion",q:"¿Cuál es el significado de la palabra UBÉRRIMO?",ops:["Muy pobre y escaso","Muy abundante y fértil","Muy oscuro y sombrío","Muy antiguo y deteriorado"],r:1,exp:"Ubérrimo significa 'sumamente fértil y abundante'. Este superlativo absoluto de 'fecundo' es uno de los pocos superlativos irregulares del español, junto con celebérrimo y paupérrimo.",act:"Aprende los superlativos irregulares del español: celebérrimo, ubérrimo, paupérrimo, acérrimo, nigérrimo. Son palabras de uso culto que enriquecen el vocabulario avanzado."},
+    {t:"opcion",q:"¿Qué figura retórica usa la frase: 'El tiempo es oro'?",ops:["Metáfora","Símil","Hipérbole","Personificación"],r:0,exp:"Una metáfora identifica directamente dos elementos sin usar 'como'. El símil diría 'el tiempo es COMO el oro'. Las figuras retóricas son herramientas del lenguaje expresivo y el pensamiento creativo.",act:"Identifica figuras retóricas en canciones, refranes o poemas que conozcas. Esta práctica aguza la sensibilidad al lenguaje y mejora tanto la lectura como la expresión."},
+    {t:"opcion",q:"¿Cuál es la diferencia entre 'haber' y 'a ver'?",ops:["No hay diferencia, son lo mismo","'Haber' es un verbo auxiliar; 'a ver' es una expresión que significa 'veamos'","'A ver' es incorrecto; siempre debe escribirse 'haber'","'Haber' solo se usa en el pasado"],r:1,exp:"Los homófonos (palabras que suenan igual pero se escriben diferente) son una fuente constante de errores ortográficos. Dominarlos requiere conocimiento gramatical, no solo auditivo.",act:"Practica los pares difíciles: haber/a ver, hay/ay/ahí, porque/por qué, sino/si no. Escribir oraciones con cada uno en un cuaderno refuerza la distinción."},
+    {t:"opcion",q:"¿Qué significa 'lacónico'?",ops:["Que habla mucho y no dice nada","Que expresa mucho en pocas palabras","Que habla con acento extranjero","Que tiene problemas para comunicarse"],r:1,exp:"Lacónico viene de Laconia (Esparta), cuyos habitantes eran famosos por su economía de palabras. El origen histórico de los gentilicios aplicados a características es fascinante para el vocabulario.",act:"Practica la comunicación lacónica: resume cualquier historia o anécdota en máximo 3 oraciones. Esta disciplina verbal mejora la claridad del pensamiento y la expresión."},
+    {t:"opcion",q:"¿Cuál de estas palabras está mal acentuada?",ops:["Teléfono","Café","Camara","Fácil"],r:2,exp:"'Cámara' lleva acento en la primera sílaba (esdrújula). Todas las palabras esdrújulas llevan acento ortográfico obligatoriamente. 'Camara' sin acento es un error ortográfico común.",act:"Repasa las reglas de acentuación del español: agudas, graves y esdrújulas. Dictar y corregir textos cortos es un excelente ejercicio de memoria ortográfica."},
+    {t:"opcion",q:"¿Qué significa el prefijo latino 'bio-' en palabras como biología, biodiversidad y biodegradable?",ops:["Tierra","Vida","Naturaleza","Agua"],r:1,exp:"Conocer prefijos y raíces latinas o griegas permite deducir el significado de palabras desconocidas. Esta habilidad lexical se llama 'análisis morfológico' y es clave para la lectura especializada.",act:"Aprende 5 prefijos comunes por semana: bio (vida), geo (tierra), micro (pequeño), macro (grande), foto (luz). Luego busca 3 palabras con cada prefijo para crear una red semántica."},
+  ],
+  dificil: [
+    {t:"texto",q:"Escribe 3 sinónimos de la palabra PERSPICAZ y úsalos en una oración diferente cada uno.",exp:"Perspicaz significa 'que percibe y comprende las cosas con claridad'. Sinónimos: sagaz, agudo, lúcido, astuto, avispado, penetrante. La riqueza de sinónimos refleja profundidad léxica.",act:"Usa el diccionario de sinónimos (tesauro) regularmente al escribir. Busca alternativas a las palabras más frecuentes de tu vocabulario para enriquecerlo."},
+    {t:"opcion",q:"¿Cuál es la diferencia gramatical entre 'Me se cayó' y 'Se me cayó'?",ops:["No hay diferencia práctica","'Me se cayó' es correcto en español informal","'Se me cayó' es la forma correcta; 'me se cayó' es un error gramatical conocido como leísmo","Son dos dialectos igualmente válidos del español"],r:2,exp:"'Me se cayó' viola la regla de los pronombres átonos en español: el reflexivo 'se' siempre precede al dativo 'me'. Este error se llama metátesis pronominal y es un hipercorrección dialectal.",act:"Practica las combinaciones correctas de pronombres: se me, se te, se le, se nos. Escribir oraciones con cada combinación elimina los errores gramaticales inconscientes."},
+    {t:"texto",q:"¿Qué es un oxímoron? Da dos ejemplos propios que no sean los clásicos 'silencio ensordecedor' o 'oscura claridad'.",exp:"Un oxímoron combina dos términos contradictorios en una unidad semántica. Ejemplos: 'dulce amargura', 'alegre tristeza', 'profundo vacío', 'viva muerte'. Son recursos poéticos que expresan paradojas emocionales complejas.",act:"Lee poesía en español: Octavio Paz, Pablo Neruda, Sor Juana Inés de la Cruz. La poesía es el ejercicio más completo del lenguaje figurado y enriquece el pensamiento creativo."},
+  ]
+},
+
+atencion: {
+  facil: [
+    {t:"opcion",q:"Cuenta cuántas veces aparece la letra E en esta frase: 'EL MAESTRO LEE EL PERIÓDICO'",ops:["4","5","6","7"],r:2,exp:"En la frase 'EL MAESTRO LEE EL PERIÓDICO' la letra E aparece 6 veces: E-L, ma-E-stro, l-E-E, E-l, p-E-riódico (2). El conteo exacto activa la atención selectiva e inhibe la lectura automática.",act:"Practica contando letras específicas en titulares o frases cortas. Empieza por vocales y luego intenta con consonantes menos frecuentes para aumentar la dificultad."},
+    {t:"opcion",q:"¿Cuántos números PARES hay en esta lista? 3, 7, 2, 9, 4, 11, 6, 8, 1, 5",ops:["2","3","4","5"],r:2,exp:"Los números pares en la lista son: 2, 4, 6 y 8, dando un total de 4 números pares (los impares 3,7,9,11,1,5 se descartan). Filtrar por una propiedad matemática activa la atención selectiva.",act:"Cuando escuches una conversación o un programa de radio, trata de contar cuántas veces se dice una palabra específica (como 'que' o 'pero'). Este ejercicio entrena la escucha activa."},
+    {t:"opcion",q:"Lee con cuidado y cuenta cuántas veces aparece la palabra 'el' (con o sin mayúscula): 'El perro y el gato viven en el jardín, el dueño los cuida bien y el vecino los admira.'",ops:["3","4","5","6"],r:2,exp:"La palabra 'el' aparece 5 veces en la oración: El(1) ... el(2) ... el(3) ... el(4) ... el(5). Rastrear una palabra mientras se lee para comprender activa simultáneamente la atención dividida y la memoria de trabajo.",act:"Lee artículos de periódico y simultáneamente cuenta las veces que aparece 'el' o 'la'. Esta práctica dual mejora la concentración sostenida."},
+    {t:"opcion",q:"En la secuencia ABCABCABCABC, ¿qué letra está en la posición 11?",ops:["A","B","C","D"],r:1,exp:"Encontrar un elemento en una secuencia cíclica requiere dividir la posición entre la longitud del ciclo (3) y calcular el residuo: 11 ÷ 3 = 3 con residuo 2, que corresponde a la letra B.",act:"Crea secuencias rítmicas mientras caminas (1-2-3, 1-2-3) y cambia el patrón (1-2-3-4, 1-2). Combinar movimiento físico con patrones cognitivos maximiza los beneficios neurológicos."},
+    {t:"opcion",q:"¿Cuántas figuras de 4 lados hay en esta lista? Triángulo, Cuadrado, Círculo, Rectángulo, Pentágono, Rombo, Trapecio",ops:["2","3","4","5"],r:2,exp:"Clasificar por atributos específicos (número de lados) requiere evaluación sistemática de cada elemento. Esta atención analítica es la base del pensamiento científico.",act:"Clasifica objetos de tu hogar por múltiples atributos: material, color, forma, uso. Cambiar el criterio de clasificación entrena la flexibilidad atencional."},
+    {t:"opcion",q:"Observa la serie y detecta el error: 1, 2, 3, 4, 5, 6, 8, 8, 9, 10",ops:["Falta el 6","El 8 aparece dos veces (falta el 7)","El 9 está mal colocado","No hay ningún error"],r:1,exp:"Detectar interrupciones en secuencias familiares activa la vigilancia atencional. El cerebro tiende a completar automáticamente los patrones conocidos, por lo que detectar anomalías requiere esfuerzo consciente.",act:"Lee textos impresos buscando errores tipográficos. La corrección de pruebas es un excelente ejercicio de atención sostenida que también se practica en la edición profesional."},
+  ],
+  medio: [
+    {t:"opcion",q:"Lee este texto y responde sin releerlo: 'El maestro Hernández, de 58 años, llegó al salón 4B a las 7:45 AM con 3 libros bajo el brazo y una taza de café que dejó en su escritorio de madera.' ¿Qué dejó en el escritorio?",ops:["Los libros","La taza de café","Su mochila","Su teléfono"],r:1,exp:"La memoria inmediata de detalles específicos dentro de una narrativa requiere atención selectiva durante la lectura. Leer activamente (preguntándose qué es importante recordar) mejora la retención de detalles.",act:"Después de ver una película o programa, escribe los detalles que recuerdas: nombres, lugares, colores, números. Esto entrena la atención sostenida y la memoria episódica."},
+    {t:"opcion",q:"Cuenta los triángulos en esta descripción: 'Hay un triángulo grande. Dentro hay 2 triángulos medianos. Cada triángulo mediano tiene 3 triángulos pequeños adentro.'",ops:["6","9","10","11"],r:1,exp:"La suma correcta es: 1 grande + 2 medianos + 6 pequeños (2 medianos × 3 pequeños cada uno) = 9 triángulos en total. Contar objetos en jerarquías activa el pensamiento analítico y la atención estructurada.",act:"Resuelve problemas de 'cuántos triángulos hay en esta figura' que encuentres en libros de acertijos. Son excelentes ejercicios de atención visual y razonamiento espacial."},
+    {t:"opcion",q:"Instrucción: Lee cada oración y cuenta solo las que contengan un número. Hay 5 oraciones en total. ¿Cuántas tienen un número? 1) El cielo es azul. 2) Hay 3 pájaros en el árbol. 3) La casa es grande. 4) Compré 12 manzanas. 5) El perro ladra fuerte.",ops:["1","2","3","4"],r:1,exp:"La atención dividida (leer y clasificar simultáneamente) es más demandante que la atención simple. Esta habilidad es crucial para la vida cotidiana, donde procesamos múltiples flujos de información.",act:"Practica la escucha activa clasificando: mientras ves noticias, cuenta cuántas noticias son positivas vs. negativas. Esta doble tarea entrena la atención dividida."},
+    {t:"opcion",q:"En el siguiente texto hay un error ortográfico. Encuéntralo: 'El presidente firmó el decreto en la mañana del martes. La cerimonía tuvo lugar en el Palacio Nacional.'",ops:["presidente","decreto","cerimonía","Nacional"],r:2,exp:"'Cerimonía' debería ser 'ceremonia'. Detectar errores ortográficos requiere inhibir el procesamiento semántico (el significado) para enfocarse en la forma de las palabras.",act:"Corrije textos cortos que escriban tus familiares. El papel de 'corrector' activa la atención ortográfica mucho más eficientemente que simplemente leer."},
+  ],
+  dificil: [
+    {t:"opcion",q:"Lee esta instrucción y ejecútala mentalmente: 'Comienza con 100. Resta 7. Al resultado réstale 7. Al nuevo resultado súmale 3. Ahora réstale 7 nuevamente.' ¿Cuál es el resultado final?",ops:["79","82","83","86"],r:1,exp:"El conteo mental regresivo con operaciones mixtas activa la memoria de trabajo numérica. Este tipo de ejercicio se usa clínicamente para evaluar la función ejecutiva (prueba serial 7s).",act:"Practica el conteo regresivo con diferentes números de inicio y diferentes restas (100 - 7, 200 - 13, etc.). Hazlo mientras caminas para combinar estimulación física y cognitiva."},
+    {t:"texto",q:"Lee este párrafo una vez y luego escribe todos los números que recuerdes: 'El vuelo 347 salía a las 6:15 AM desde la terminal 2. El pasajero del asiento 18C llevaba 2 maletas y pagó $1,450 pesos de exceso de equipaje. El avión tenía capacidad para 186 pasajeros.'",exp:"Los números embebidos en texto narrativo son difíciles de retener porque compiten con la información semántica. Usar técnicas de anclaje (347 = tres cuatro siete) mejora la retención numérica.",act:"Practica memorizar números de contexto real: precios, distancias, fechas, números de vuelo. La memoria numérica en contexto es más útil y duradera que memorizar listas abstractas."},
+  ]
+},
+
+creatividad: {
+  facil: [
+    {t:"texto",q:"Nombra 5 usos diferentes para un vaso de vidrio que NO sean beber líquidos.",exp:"La fluidez divergente —generar múltiples usos no convencionales— es un indicador de creatividad y flexibilidad cognitiva. Respuestas típicas: florero, lupa, instrumento musical, pisapapeles, medidor. Respuestas creativas: trampa para insectos, reloj de arena improvisado.",act:"Practica diariamente el 'test de usos alternativos': elige un objeto cotidiano y nombra 10 usos diferentes en 2 minutos. Esta práctica aumenta la fluidez creativa semana a semana."},
+    {t:"texto",q:"Completa esta analogía creativa: 'Un libro es a la imaginación lo que el ejercicio es a ___'. Explica tu respuesta.",exp:"Las analogías abiertas activan el pensamiento relacional, que conecta dominios conceptuales distintos. Respuestas posibles: el cuerpo, la salud, los músculos, la vitalidad. La clave es la coherencia de la relación, no la respuesta específica.",act:"Inventa 3 analogías propias cada día usando objetos de tu entorno. Las analogías son la herramienta fundamental del pensamiento científico y creativo."},
+    {t:"texto",q:"¿Qué tienen en común una nube, un sueño y una promesa?",exp:"Esta pregunta activa el pensamiento analógico abstracto. Posibles respuestas: son intangibles, cambian con el tiempo, pueden desaparecer, no se pueden tocar, a veces son difíciles de alcanzar. No hay una sola respuesta correcta: la riqueza de respuestas indica creatividad.",act:"Practica buscar conexiones entre cosas aparentemente no relacionadas. Este hábito mental es la base de la creatividad artística, científica y empresarial."},
+    {t:"texto",q:"Inventa un nombre para un restaurante que sirva únicamente comida de color amarillo. El nombre debe ser original y memorable.",exp:"La generación de nombres creativos activa el lenguaje metafórico, la asociación semántica y la memoria léxica. Respuestas posibles: 'El Sol en el Plato', 'Amarilla', 'Dorado y Sabroso'. Se evalúa originalidad y memorabilidad.",act:"Cuando veas un negocio con un nombre aburrido, inventa un nombre alternativo más creativo. Este ejercicio cotidiano de denominación creativa es un excelente gimnasio mental."},
+    {t:"texto",q:"¿Cómo sería diferente tu día cotidiano si no existiera la electricidad? Describe 3 cambios concretos.",exp:"El pensamiento contrafáctico (imaginar mundos alternativos) activa la corteza prefrontal y las redes de imaginación. Este tipo de reflexión mejora la planificación y la resolución de problemas complejos.",act:"Practica el pensamiento contrafáctico regularmente: '¿Qué hubiera pasado si...?' Esto desarrolla la flexibilidad mental y la capacidad de anticipar consecuencias."},
+    {t:"texto",q:"Describe una emoción humana (tristeza, alegría, miedo, sorpresa...) usando SOLO palabras que no nombren emociones. Por ejemplo, NO puedes decir 'triste', solo describirla.",exp:"La descripción indirecta activa la metacognición emocional y el vocabulario descriptivo. Este ejercicio desarrolla la inteligencia emocional lingüística, clave para la empatía y la comunicación.",act:"Practica describir tus emociones cotidianas en tu diario sin nombrarlas directamente. 'Hoy sentí que los colores eran más vivos y quería abrazar a todos' en lugar de 'hoy estuve feliz'."},
+  ],
+  medio: [
+    {t:"texto",q:"Inventa una historia de exactamente 6 oraciones que incluya: un mercado, un anciano sabio, una fruta tropical y una sorpresa inesperada.",exp:"La composición creativa con restricciones activa la planificación narrativa, la creatividad léxica y la estructura lógica simultáneamente. Las restricciones no limitan la creatividad, la estimulan.",act:"Practica escribir microcuentos de 6 oraciones cada semana con 3 palabras clave al azar. El escritorio, una app o incluso un dado con palabras pueden generar los temas."},
+    {t:"texto",q:"¿De qué tres maneras completamente distintas podrías resolver el problema de que siempre olvidas dónde pusiste tus lentes? Piensa soluciones tecnológicas, conductuales y creativas.",exp:"La resolución creativa de problemas desde múltiples perspectivas activa el pensamiento divergente. Soluciones conductuales (hábito), tecnológicas (rastreador Bluetooth), físicas (lugar fijo), sociales (pedirle a alguien).",act:"Ante cualquier problema cotidiano, genera al menos 3 soluciones antes de elegir una. Este hábito de 'generación múltiple' es la característica principal del pensamiento creativo aplicado."},
+    {t:"texto",q:"¿Qué objeto cotidiano de tu casa te parece más poético o filosófico? Descríbelo en 3-4 oraciones como si fuera una metáfora de la vida.",exp:"La lectura simbólica de objetos cotidianos activa el pensamiento metafórico, que conecta lo concreto con lo abstracto. Esta habilidad es propia de artistas, filósofos y personas con alta inteligencia emocional.",act:"Lleva un 'diario de objetos poéticos': cada semana, elige un objeto de tu entorno y escribe una reflexión filosófica o poética sobre él. Esto profundiza la atención y el lenguaje."},
+    {t:"texto",q:"Imagina que eres el alcalde de tu ciudad y tienes que diseñar un parque completamente nuevo. Tienes presupuesto ilimitado. ¿Qué 5 elementos únicos e innovadores incluirías que no existen en ningún parque de México?",exp:"El pensamiento de diseño (design thinking) combina creatividad, empatía social y planificación. Este ejercicio activa la corteza prefrontal lateral, asociada con la planificación compleja y el pensamiento innovador.",act:"Visita un parque, museo o espacio público y anota 3 mejoras que harías. El pensamiento de diseño orientado a soluciones es un excelente ejercicio cognitivo aplicado al mundo real."},
+  ],
+  dificil: [
+    {t:"texto",q:"¿Cuál es la diferencia entre inteligencia e inteligencia? (La pregunta no tiene un error tipográfico.) Reflexiona sobre los múltiples significados posibles.",exp:"Esta pregunta es una trampa lingüística y filosófica. Activa la metacognición: pensar sobre el pensamiento. Posibles respuestas: inteligencia artificial vs. humana, inteligencia académica vs. emocional, inteligencia individual vs. colectiva. La pregunta no tiene respuesta única.",act:"Practica el pensamiento paradójico: busca libros de Zen, filosofía o paradojas lógicas. El pensamiento que cuestiona sus propios supuestos es la forma más elevada de creatividad intelectual."},
+    {t:"texto",q:"El filósofo Heráclito dijo: 'No puedes bañarte dos veces en el mismo río.' ¿En qué tres áreas de tu vida personal puedes aplicar esta idea?",exp:"La aplicación de conceptos filosóficos abstractos a la vida concreta activa el pensamiento de alto orden (síntesis y evaluación en la taxonomía de Bloom). Esto requiere comprensión profunda, abstracción y autoconocimiento.",act:"Lee aforismos de filósofos como Séneca, Marco Aurelio o Epicteto cada mañana. Dedica 5 minutos a reflexionar cómo aplicar cada idea a tu vida actual. La filosofía estoica es especialmente práctica para adultos mayores."},
+  ]
+}
+
+}; // fin DB — extensión de preguntas adicionales
+
+// ── EXTENSIÓN MEMORIA (más preguntas) ──
+DB.memoria.facil.push(
+  {t:"opcion",q:"¿Cuál de estos números es el que está en la posición central de la serie: 11, 22, 33, 44, 55?",ops:["22","33","44","55"],r:1,exp:"La posición central de una lista de 5 elementos es la posición 3. Identificar posiciones en secuencias activa la memoria ordinal.",act:"Memoriza listas cortas de objetos en orden. Repásalas al revés para un ejercicio adicional de memoria secuencial."},
+  {t:"opcion",q:"Memoriza: El código de acceso es 2-7-4-1. ¿Cuál es el segundo dígito?",ops:["2","7","4","1"],r:1,exp:"Los dígitos individuales dentro de secuencias cortas se retienen mejor cuando se les asocia con imágenes o palabras clave.",act:"Crea una historia corta con los dígitos de contraseñas importantes (sin compartirla) para memorizarlas sin anotarlas."},
+  {t:"opcion",q:"¿Qué palabra completa mejor la secuencia? LUNES, MARTES, MIÉRCOLES, ___",ops:["Viernes","Jueves","Sábado","Domingo"],r:1,exp:"Las series de orden altamente aprendidas activan la memoria procedimental. El ritmo de los días de la semana es una memoria semántica muy consolidada.",act:"Practica recitar al revés: domingo, sábado, viernes... Invertir secuencias conocidas es un excelente ejercicio de flexibilidad cognitiva."},
+  {t:"texto",q:"Memoriza estos 5 pares: GATO-LUNA, MESA-VERDE, LIBRO-TRES, SOL-CAMINO, AGUA-RISA. Escribe los pares que recuerdes.",exp:"La memoria asociativa de pares es más difícil que la memoria de listas simples porque requiere codificar la relación entre dos elementos sin relación lógica.",act:"Usa la técnica de imágenes elaboradas: imagina una escena absurda que combine cada par (un gato sentado en la luna). Las imágenes vívidas multiplican la retención."},
+  {t:"opcion",q:"Don Ernesto salió de casa a las 9:00 AM, fue únicamente al banco y regresó a las 10:30 AM. El trayecto de ida tardó 15 minutos y el de regreso otros 15. ¿Cuánto tiempo estuvo Don Ernesto dentro del banco?",ops:["30 min","45 min","60 min","90 min"],r:2,exp:"El tiempo total fue 90 minutos (9:00 a 10:30). Restando los dos trayectos: 90 – 15 – 15 = 60 minutos dentro del banco. Este cálculo de tiempo aplicado ejercita la aritmética temporal cotidiana.",act:"Planea tu día con estimaciones de tiempo mentales. 'Si salgo a las 10 y cada trámite me toma 30 minutos...' Este ejercicio mantiene activa la planificación temporal."}
+);
+
+DB.memoria.medio.push(
+  {t:"opcion",q:"Historia: Doña Carmen fue al mercado el viernes. Compró 1 kilo de jitomate a $18, medio kilo de queso a $60 y 2 aguacates a $12 cada uno. ¿Cuánto gastó en total?",ops:["$90","$100","$102","$110"],r:2,exp:"Retener precios y cantidades múltiples mientras se calcula el total ejercita memoria de trabajo y aritmética simultáneamente, dos funciones cognitivas que envejecen juntas.",act:"En cada visita al mercado, suma mentalmente el total de tus compras antes de pagar. Luego verifica con el ticket. Este ejercicio tiene aplicación directa en tu vida."},
+  {t:"texto",q:"Lee estos datos biográficos una vez: Benito Juárez nació en 1806 en Oaxaca, fue el primer presidente indígena de México, gobernó de 1858 a 1872 y promulgó las Leyes de Reforma. Escribe todos los datos que recuerdes.",exp:"La memoria biográfica organiza datos en categorías (nombre, fechas, origen, logros). Crear un 'esquema mental' con etiquetas facilita la recuperación posterior.",act:"Lee la biografía corta de un personaje histórico diferente cada semana. Repasa los datos al día siguiente sin releer para reforzar la memoria a largo plazo."},
+  {t:"opcion",q:"Memoriza esta cita: 'El que mucho abarca, poco aprieta.' ¿Cuántas palabras tiene?",ops:["5","6","7","8"],r:1,exp:"Contar palabras en una frase requiere procesar el contenido y la forma simultáneamente. Esta doble tarea activa la atención dividida y la memoria a corto plazo.",act:"Cuando leas refranes o frases célebres, cuenta sus palabras mentalmente. Este pequeño ejercicio añade una capa cognitiva al procesamiento del lenguaje."}
+);
+
+DB.memoria.dificil.push(
+  {t:"texto",q:"Memoriza esta secuencia de 12 elementos: 3, ROJO, MARTES, 7, AZUL, MIÉRCOLES, 11, VERDE, JUEVES, 15, AMARILLO, VIERNES. Espera 60 segundos y luego escríbela completa.",exp:"Memorizar secuencias largas con múltiples categorías (números, colores, días) requiere estrategias de codificación profunda. La organización por categorías (agrupa todos los números, luego colores, luego días) duplica el rendimiento.",act:"Practica el juego de memoria 'Simón' o equivalentes digitales que aumentan la secuencia paso a paso. Son los ejercicios de memoria secuencial más efectivos para adultos."},
+  {t:"opcion",q:"El ingeniero Ramírez tiene 3 proyectos: Monterrey dura 8 meses, Guadalajara dura el doble (16 meses) y CDMX dura la mitad de Guadalajara (8 meses). Todos empiezan en enero. ¿En qué mes termina el proyecto de CDMX?",ops:["Agosto","Septiembre","Octubre","Noviembre"],r:1,exp:"El proyecto de CDMX dura la mitad de Guadalajara: 16÷2 = 8 meses. Empezando en enero (mes 1), sumando 8 meses completos llega a septiembre (mes 9). El cálculo es: enero+8=septiembre.",act:"Planea proyectos de largo plazo en papel: fechas de inicio, duración, fecha fin. Visualizar el tiempo en una línea activa tanto la memoria como la planificación ejecutiva."}
+);
+
+// ── EXTENSIÓN LECTURA (más preguntas) ──
+DB.lectura.facil.push(
+  {t:"opcion",ctx:"El chocolate proviene del cacao, árbol originario de Mesoamérica. Los mayas y aztecas lo consumían como bebida amarga mezclada con especias. Fue llevado a Europa en el siglo XVI, donde se endulzó con azúcar. Hoy México es uno de los principales productores de cacao del mundo y Oaxaca es famosa por su chocolate artesanal.",q:"¿En qué forma consumían el chocolate los mayas y aztecas?",ops:["En tableta sólida","Como bebida amarga con especias","Con leche y azúcar","Como polvo disuelto en agua fría"],r:1,exp:"La lectura histórica activa la memoria cultural y el razonamiento comparativo (antes vs. ahora). Contrastar costumbres pasadas con las actuales mejora la comprensión profunda.",act:"Lee sobre el origen de alimentos mexicanos: maíz, chile, vainilla, aguacate. Conectar la comida con la historia cultural es una forma poderosa y placentera de ejercitar la lectura."},
+  {t:"opcion",ctx:"La lectura diaria de 30 minutos reduce el riesgo de deterioro cognitivo en un 32%, según estudios de la Universidad de Rush. Los beneficios se observan independientemente del tipo de texto: novelas, periódicos, revistas o libros de no ficción. Lo más importante es la regularidad del hábito.",q:"¿Cuánto tiempo de lectura diaria reduce el riesgo de deterioro cognitivo según el texto?",ops:["15 minutos","20 minutos","30 minutos","45 minutos"],r:2,exp:"Los textos con datos científicos requieren atención a la especificidad numérica. El cerebro tiende a redondear o aproximar; resistir esa tendencia es un ejercicio de precisión lectora.",act:"Lleva un registro de tu tiempo de lectura diaria. Incluso 15 minutos cuentan. La constancia supera a la intensidad ocasional en los beneficios cognitivos."},
+  {t:"opcion",ctx:"El mariachi es un género musical originario de Jalisco, México. Sus orígenes datan del siglo XIX y es una fusión de música española, africana e indígena. En 2011, la UNESCO lo declaró Patrimonio Cultural Inmaterial de la Humanidad. Los instrumentos principales son el violín, la vihuela, el guitarrón, la guitarra y la trompeta.",q:"¿De qué estado de México es originario el mariachi?",ops:["Michoacán","Guanajuato","Jalisco","Colima"],r:2,exp:"La retención de información geográfica y cultural en textos informativos activa la memoria semántica y la identidad cultural, que son muy robustas en adultos mayores.",act:"Lee sobre las tradiciones musicales de diferentes estados de México. La música y la cultura son memorables porque conectan conocimiento con emoción."}
+);
+
+DB.lectura.medio.push(
+  {t:"opcion",ctx:"El estoicismo es una filosofía fundada en Atenas alrededor del 300 a.C. por Zenón de Citio. Sus principales enseñanzas proponen que la virtud es el único bien verdadero y que debemos enfocarnos únicamente en lo que está bajo nuestro control. Filósofos como Epicteto, Marco Aurelio y Séneca llevaron estas ideas a Roma, donde alcanzaron su máxima influencia. Su resurgimiento en el siglo XXI ha sido notable entre ejecutivos, atletas y personas que buscan estabilidad emocional.",q:"¿Qué propone el estoicismo respecto a lo que no podemos controlar?",ops:["Debemos luchar para controlarlo","Debemos ignorarlo completamente","Debemos aceptarlo y enfocarnos en lo que sí controlamos","Debemos pedir ayuda para manejarlo"],r:2,exp:"La comprensión inferencial extrae conclusiones que no están explícitamente escritas. El texto no dice exactamente 'aceptar lo incontrolable', pero se infiere de 'enfocarse en lo que está bajo nuestro control'.",act:"Lee un pasaje del libro 'Meditaciones' de Marco Aurelio cada mañana. Es una lectura filosófica accesible con aplicaciones prácticas inmediatas para el bienestar diario."},
+  {t:"opcion",ctx:"La diabetes tipo 2 afecta a más del 14% de los adultos mexicanos, siendo México uno de los países con mayor prevalencia a nivel mundial. La enfermedad se caracteriza por niveles elevados de glucosa en sangre debido a resistencia a la insulina. El control de la enfermedad requiere cambios en la alimentación, actividad física regular y en muchos casos medicación. La detección temprana puede prevenir complicaciones graves como daño renal, pérdida de visión y problemas cardiovasculares.",q:"¿Cuál es la consecuencia que el texto NO menciona como complicación de la diabetes no controlada?",ops:["Daño renal","Pérdida de visión","Problemas cardiovasculares","Pérdida auditiva"],r:3,exp:"Identificar lo que un texto NO dice requiere el nivel más alto de comprensión: evaluar la exhaustividad del contenido. Esta habilidad es esencial para la lectura crítica de información médica.",act:"Lee el prospecto completo de tus medicamentos. Practicar la lectura de textos médicos mejora la comprensión y te hace un paciente más activo e informado."}
+);
+
+DB.lectura.dificil.push(
+  {t:"opcion",ctx:"La paradoja de la tolerancia, formulada por Karl Popper en 1945, plantea que una sociedad tolerante sin límites se autodestruye. Si una sociedad es tolerante sin reservas, su capacidad de ser tolerante puede ser arrebatada por los intolerantes. Por tanto, Popper concluía que toda sociedad debe reservarse el derecho de ser intolerante con la intolerancia. Esta idea ha resurgido en debates actuales sobre libertad de expresión y democracia.",q:"¿Cuál es la conclusión principal de Popper según el texto?",ops:["La tolerancia es siempre negativa para la sociedad","Las sociedades deben ser intolerantes con todo lo que amenaza el orden","Para preservar la tolerancia, las sociedades deben ser intolerantes con la intolerancia","La libertad de expresión no puede limitarse en ningún caso"],r:2,exp:"Comprender argumentos filosóficos paradójicos requiere retener la estructura lógica completa: premisa (tolerancia sin límites), amenaza (los intolerantes), conclusión (limitar la intolerancia para preservar la tolerancia).",act:"Lee ensayos filosóficos cortos y practica identificar: premisa, desarrollo y conclusión. La estructura argumentativa es la base del pensamiento crítico y la lectura académica."},
+  {t:"texto",ctx:"El filósofo Immanuel Kant propuso el imperativo categórico: 'Actúa solo según aquella máxima que puedas querer que se convierta en ley universal.' En otras palabras, antes de actuar, pregúntate: ¿qué pasaría si todos hicieran lo mismo? Si la respuesta genera una contradicción o un mundo indeseable, la acción es moralmente incorrecta.",q:"Aplica el imperativo categórico de Kant a esta situación: Una persona que llega tarde a una fila decide colarse. ¿Es moralmente correcto según Kant? Explica tu razonamiento.",exp:"Aplicar un principio filosófico a un caso concreto requiere comprensión profunda y razonamiento deductivo. Si todos se colaran, las filas serían imposibles (contradicción), por lo tanto Kant diría que es moralmente incorrecto.",act:"Practica aplicar el imperativo categórico a dilemas morales cotidianos: ¿Es correcto mentir piadosamente? ¿Es correcto tirar basura en la calle? Este ejercicio desarrolla el razonamiento ético."}
+);
+
+// ── EXTENSIÓN LÓGICA (más preguntas) ──
+DB.logica.facil.push(
+  {t:"opcion",q:"Si tienes 12 manzanas y regalas la mitad, ¿cuántas te quedan?",ops:["4","5","6","7"],r:2,exp:"Las operaciones de fracciones simples (mitad, tercio, cuarto) son herramientas matemáticas cotidianas esenciales para la vida independiente.",act:"Practica divisiones mentales en el día a día: 'Si dividimos esta pizza entre 4, ¿cuánto le toca a cada uno?' El contexto concreto hace más accesibles las fracciones."},
+  {t:"opcion",q:"¿Cuál es el número que falta? 100, 90, 80, __, 60, 50",ops:["65","70","75","68"],r:1,exp:"Series de resta constante (de 10 en 10) activan el razonamiento aritmético básico. Reconocer el patrón y aplicarlo para encontrar el término faltante es razonamiento inductivo.",act:"Practica series descendentes mientras esperas: 100, 93, 86, 79... (restando 7). Cambiar el número que restas aumenta la dificultad gradualmente."},
+  {t:"opcion",q:"María tiene más años que Pedro. Pedro tiene más años que Luis. ¿Quién es el mayor de los tres?",ops:["Pedro","Luis","María","No se puede saber"],r:2,exp:"El razonamiento transitivo con tres elementos es la base del pensamiento lógico formal. Esta habilidad se aplica constantemente en la vida cotidiana para ordenar prioridades.",act:"Practica establecer órdenes lógicos con situaciones reales: 'Este camino es más corto que el otro, y ese otro es más corto que el del parque, entonces...'"},
+  {t:"opcion",q:"Si un cuaderno cuesta $15 y una pluma cuesta $5 menos que el cuaderno, ¿cuánto cuestan ambos juntos?",ops:["$20","$25","$28","$30"],r:1,exp:"Los problemas de dos pasos (calcular el precio de la pluma y luego sumar) activan la planificación secuencial, una función ejecutiva que se mantiene con práctica.",act:"Inventa pequeños problemas de dos pasos con compras cotidianas. '¿Cuánto gastaré si compro X y Y, siendo Y el doble de X?'"},
+  {t:"opcion",q:"En una semana, ¿cuántos días hay en total en 3 semanas?",ops:["18","21","24","28"],r:1,exp:"La multiplicación de unidades de tiempo es una habilidad matemática cotidiana. Calcular plazos (reuniones, citas, vencimientos) mantiene la autonomía.",act:"Calcula plazos mentalmente: 'Si el seguro vence en 3 meses, ¿qué fecha es?' Evita siempre usar el teléfono para este tipo de cálculos simples."},
+  {t:"opcion",q:"¿Cuál de estos objetos no pertenece al grupo? Tenedor, Cuchara, Tijeras, Cuchillo",ops:["Tenedor","Cuchara","Tijeras","Cuchillo"],r:2,exp:"Las tijeras son el único objeto que no es exclusivamente utensilio de comida. La clasificación por función activa el razonamiento categorial y la flexibilidad mental.",act:"Juega a clasificar objetos por múltiples criterios con objetos de tu cocina. Cambiar el criterio entrena la flexibilidad cognitiva."},
+  {t:"opcion",q:"Si hay 5 casas en una calle y cada casa tiene 2 árboles en el jardín, ¿cuántos árboles hay en total?",ops:["7","8","10","12"],r:2,exp:"La multiplicación como suma repetida (2+2+2+2+2) es la base del razonamiento multiplicativo. Visualizar los grupos hace más accesible el cálculo mental.",act:"Cuenta objetos en grupos cuando estés en la calle: ventanas por edificio, sillas por mesa. El conteo grupal mantiene activo el razonamiento multiplicativo."}
+);
+
+DB.logica.medio.push(
+  {t:"opcion",q:"Un granjero tiene vacas y gallinas. En total cuenta 20 cabezas y 54 patas. ¿Cuántas vacas tiene?",ops:["5","6","7","8"],r:2,exp:"Sistema de ecuaciones: v+g=20 y 4v+2g=54. Restando: 2v=14, v=7. Este tipo de problema activa el álgebra mental y la representación abstracta de relaciones.",act:"Practica problemas de 'patas y cabezas' con diferentes animales. Son clásicos de la matemática recreativa china con 2000 años de historia."},
+  {t:"opcion",q:"¿Cuál es el siguiente elemento en la serie? Z, Y, X, W, V, ___",ops:["S","T","U","R"],r:2,exp:"La serie del alfabeto al revés activa la memoria procedimental y la atención sostenida. Recitar el abecedario al revés es un ejercicio clásico de evaluación neurológica.",act:"Practica recitar el alfabeto al revés hasta que lo domines. Agrega dificultad: di solo las consonantes al revés, o cada dos letras."},
+  {t:"opcion",q:"En una carrera de 5 personas, Carlos llegó antes que Ana. Ana llegó antes que Beto. Diana llegó después de Beto pero antes de Elena. ¿Quién llegó en tercer lugar?",ops:["Carlos","Ana","Beto","Diana"],r:2,exp:"Ordenar 5 elementos con relaciones transitivas múltiples requiere construir una cadena lógica: Carlos→Ana→Beto→Diana→Elena. La posición 3 corresponde a Beto.",act:"Crea problemas de ordenamiento con familiares: 'Si A llegó antes que B, y B antes que C...' Aumenta gradualmente el número de elementos."},
+  {t:"opcion",q:"Si el 15% de 200 es 30, ¿cuánto es el 30% de 200?",ops:["45","50","60","75"],r:2,exp:"El 30% es el doble del 15%, por lo tanto 30×2=60. Reconocer proporciones y usar resultados previos para calcular nuevos es razonamiento eficiente.",act:"Aprende a calcular porcentajes rápidamente usando proporciones: el 5% de cualquier número es dividir entre 20. El 10% es dividir entre 10. Con eso construyes el resto."},
+  {t:"opcion",q:"Todos los días hábiles Pedro va al gimnasio. Hoy es jueves y no fue. ¿Qué podemos concluir lógicamente?",ops:["Pedro está enfermo","Hoy no es un día hábil","Pedro mintió sobre su rutina","Pedro cambió de rutina este mes"],r:1,exp:"El razonamiento deductivo válido solo nos permite concluir lo que se deduce necesariamente. La única conclusión segura es que hoy no es día hábil (o que Pedro no va todos los días hábiles sin excepción).",act:"Practica identificar falacias lógicas en noticias y conversaciones. '¿Esta conclusión realmente se sigue de las premisas?' Es uno de los ejercicios de pensamiento crítico más útiles."}
+);
+
+DB.logica.dificil.push(
+  {t:"opcion",q:"Una botella y su tapón cuestan $1.10 en total. La botella cuesta $1.00 más que el tapón. ¿Cuánto cuesta el tapón?",ops:["$0.10","$0.05","$0.15","$0.20"],r:1,exp:"Este es el famoso problema del bate y la pelota de Kahneman. El sistema intuitivo responde $0.10, pero la respuesta correcta es $0.05 (1.05+0.05=1.10). El pensamiento lento y analítico supera al intuitivo aquí.",act:"Lee 'Pensar rápido, pensar despacio' de Daniel Kahneman. Este libro explica la diferencia entre pensamiento intuitivo y analítico con ejemplos fascinantes y prácticos."},
+  {t:"opcion",q:"¿Cuántos cuadrados hay en un tablero de ajedrez de 8×8? (Cuenta todos los tamaños posibles)",ops:["64","128","204","256"],r:2,exp:"Hay 1²+2²+3²+...+8² = 204 cuadrados en total. Este problema activa el pensamiento combinatorio avanzado: no basta con ver los cuadrados de 1×1; hay que considerar todos los tamaños.",act:"Busca el libro 'Problemas de ajedrez y matemáticas recreativas' de cualquier editorial. Los problemas combinatorios son los ejercicios de mayor demanda cognitiva para adultos."},
+  {t:"texto",q:"El señor López tiene 4 hijos. El primero nació cuando el señor López tenía 25 años. Cada hijo nació 3 años después del anterior. El cuarto hijo tiene ahora 10 años. ¿Qué edad tiene el señor López ahora?",exp:"El cuarto hijo nació cuando el tercero tenía 3 años, el segundo 6, el primero 9. El primer hijo nació cuando el señor tenía 25 años. Si el primer hijo tiene ahora 10+9=19 años, el señor tiene 25+19=44 años.",act:"Practica problemas de edades con miembros de tu familia real. Calcular relaciones de edad en contextos familiares hace el ejercicio más motivador y memorable."}
+);
+
+// ── EXTENSIÓN LENGUAJE (más preguntas) ──
+DB.lenguaje.facil.push(
+  {t:"opcion",q:"¿Cuál de estas palabras tiene un acento ortográfico?",ops:["Casa","Arbol","Árbol","Mesa"],r:2,exp:"'Árbol' es una palabra esdrújula (acento en la antepenúltima sílaba: ár-bol). Las esdrújulas siempre llevan acento ortográfico en español.",act:"Repasa cada semana las reglas de acentuación ortográfica. Lee en voz alta para reforzar la prosodia correcta de las palabras."},
+  {t:"opcion",q:"¿Qué significa 'obstinado'?",ops:["Muy cansado","Que no cambia su postura aunque se le convenza","Que tiene mucha experiencia","Que habla con claridad"],r:1,exp:"El vocabulario descriptivo de caracteres y actitudes humanas es muy rico en español. Conocerlo permite mayor precisión en la descripción de personas y situaciones.",act:"Cuando pienses en una persona, intenta describir sus características usando palabras precisas. ¿Es terco, obstinado, perseverante o tenaz? Cada una tiene un matiz diferente."},
+  {t:"opcion",q:"¿Cuál de estas palabras es un verbo?",ops:["Rápido","Correr","Azul","Mesa"],r:1,exp:"Los verbos expresan acciones o estados. Reconocer clases de palabras activa el conocimiento gramatical metalingüístico, que es la capacidad de pensar sobre el idioma.",act:"Al leer cualquier texto, identifica los verbos principales de cada oración. Esta práctica mejora la comprensión de la estructura del texto y la expresión oral."},
+  {t:"opcion",q:"¿Cuál es el plural correcto de 'el lápiz'?",ops:["los lápises","los lápizes","los lápices","los lápiz"],r:2,exp:"Los sustantivos terminados en -z forman el plural cambiando z por c y añadiendo -es. Regla: pez→peces, luz→luces, lápiz→lápices. Las reglas morfológicas se internalizan con la lectura frecuente.",act:"Practica los plurales irregulares del español: café→cafés, tabú→tabúes, menú→menús. Escribirlos en oraciones contextualizadas refuerza la memoria ortográfica."},
+  {t:"opcion",q:"¿Cuál de estas expresiones mexicanas significa 'tener mucho dinero'?",ops:["Estar en la lona","Estar cargado","Estar en las últimas","Estar pelado"],r:1,exp:"Los mexicanismos son expresiones propias del español de México. El vocabulario coloquial regional forma parte de la identidad lingüística y cultural y es parte de la memoria semántica más arraigada.",act:"Recopila expresiones y mexicanismos de tu región o de tu infancia. Compartirlos con nietos o jóvenes preserva la memoria cultural y enriquece el vocabulario generacional."},
+  {t:"opcion",q:"¿Qué significa el prefijo 'inter-' en palabras como internacional, intercambio, interacción?",ops:["Dentro de","Entre o en medio de","Antes de","Fuera de"],r:1,exp:"El prefijo 'inter-' proviene del latín y significa 'entre'. Conocer prefijos permite deducir el significado de palabras desconocidas, una habilidad lexical muy eficiente.",act:"Aprende prefijos latinos y griegos: inter (entre), intra (dentro), extra (fuera), ante (antes), post (después). Con solo 10 prefijos puedes descifrar cientos de palabras nuevas."},
+  {t:"opcion",q:"¿Cuál es el sinónimo de VELOZ?",ops:["Lento","Rápido","Fuerte","Silencioso"],r:1,exp:"Los sinónimos amplían el vocabulario activo. Tener múltiples palabras para el mismo concepto permite mayor precisión y elegancia en la expresión oral y escrita.",act:"Cuando uses una palabra frecuente (bueno, malo, grande, bonito), busca un sinónimo más preciso. 'Bueno' puede ser generoso, excelente, hábil, virtuoso... cada uno con un matiz diferente."}
+);
+
+DB.lenguaje.medio.push(
+  {t:"opcion",q:"¿Cuál es la diferencia entre 'deber' y 'deber de'?",ops:["No hay diferencia","'Deber' expresa obligación; 'deber de' expresa probabilidad o suposición","'Deber de' es más formal que 'deber'","'Deber' es incorrecto en español moderno"],r:1,exp:"'Debes estudiar' = obligación. 'Debes de estar cansado' = suposición. Esta distinción gramatical activa el conocimiento semántico-funcional del lenguaje.",act:"Practica usar 'deber de' solo para suposiciones: 'Debe de ser tarde porque está oscuro.' Evita el ultracorrectismo de usar siempre 'deber de' en lugar de 'deber'."},
+  {t:"opcion",q:"¿Qué significa 'serendipidad'?",ops:["Estado de tristeza profunda","Descubrimiento afortunado e inesperado","Habilidad para resolver problemas","Capacidad de adaptarse a cambios"],r:1,exp:"Serendipidad (del inglés serendipity) describe el hallazgo valioso que ocurre por casualidad mientras se busca otra cosa. El descubrimiento de la penicilina y el velcro son ejemplos famosos.",act:"Lleva un 'diario de serendipias': anota los descubrimientos o aprendizajes inesperados que ocurren en tu semana. Esto cultiva la atención a lo fortuito y el pensamiento creativo."},
+  {t:"opcion",q:"¿Qué tipo de palabra es 'sin embargo'?",ops:["Adverbio","Conjunción adversativa","Preposición","Locución conjuntiva adversativa"],r:3,exp:"'Sin embargo' es una locución conjuntiva adversativa: une oraciones expresando contraste. Distinguirla correctamente de 'pero' (más coloquial) activa el conocimiento gramatical avanzado.",act:"Practica usar conectores variados: sin embargo, no obstante, a pesar de ello, con todo. El uso de conectores sofisticados mejora notablemente la calidad de la expresión escrita y oral."},
+  {t:"opcion",q:"¿Cuál es el significado de 'misántropo'?",ops:["Persona que ama a todos los seres humanos","Persona que evita la compañía humana","Persona muy religiosa","Persona generosa con los demás"],r:1,exp:"Misántropo viene del griego: misos (odio) + anthropos (ser humano). Su opuesto es filántropo. El vocabulario de origen grecolatino permite acceder a un registro muy culto del español.",act:"Aprende parejas de antónimos de origen grecolatino: misántropo/filántropo, ateo/teísta, monogamia/poligamia. El contraste facilita la memorización de ambos términos."}
+);
+
+DB.lenguaje.dificil.push(
+  {t:"opcion",q:"¿Cuál es la diferencia entre 'envidia' e 'invidia' en el uso literario culto?",ops:["Son sinónimos perfectos","'Invidia' es un latinismo que conlleva el sentido de 'mirar con malicia'; 'envidia' es la versión castellanizada con connotación más general","'Invidia' es un error; solo existe 'envidia'","'Invidia' se usa solo en poesía"],r:1,exp:"El latín 'invidia' proviene de 'in-videre' (mirar hacia adentro, mirar con mala intención). El español heredó 'envidia', que perdió la connotación visual original. Conocer la etimología profunda es el nivel más alto del dominio léxico.",act:"Lee poesía clásica española: Quevedo, Góngora, Sor Juana. La poesía del Siglo de Oro usa latinismos y arcaísmos que enriquecen el vocabulario al nivel más alto."},
+  {t:"texto",q:"Explica la diferencia entre una metáfora, un símil, una metonimia y una sinécdoque. Da un ejemplo de cada figura retórica.",exp:"Metáfora: identificación directa (sus ojos son estrellas). Símil: comparación con 'como' (sus ojos son como estrellas). Metonimia: sustitución por relación (tomé una copa = bebí vino). Sinécdoque: parte por el todo (hay muchas bocas que alimentar = personas).",act:"Lee el libro 'Figuras retóricas del español' o cualquier manual de retórica básica. Identificar figuras retóricas en canciones y poemas es un ejercicio cognitivo y estético muy completo."},
+  {t:"opcion",q:"¿Cuál es el significado de 'catarsis' en su sentido aristotélico original?",ops:["Purificación emocional a través del arte y el drama","Cambio repentino de opinión","Momento de máxima tensión en una narrativa","Análisis profundo de las propias emociones"],r:0,exp:"Aristóteles usó 'catarsis' en la Poética para describir la purificación emocional que experimenta el espectador de tragedias. El término viene del griego 'katharsis' (purificación, limpieza).",act:"Ve al teatro o lee obras clásicas de teatro: Lorca, Shakespeare en traducción, Sor Juana. La catarsis artística tiene beneficios cognitivos y emocionales documentados."}
+);
+
+// ── EXTENSIÓN ATENCIÓN (más preguntas) ──
+DB.atencion.facil.push(
+  {t:"opcion",q:"¿Cuántas veces aparece el número 3 en esta lista? 1, 3, 7, 3, 2, 9, 3, 5, 3, 6",ops:["2","3","4","5"],r:2,exp:"El conteo de elementos repetidos en una lista activa la atención sostenida. Es una tarea simple pero efectiva para mantener el foco mental.",act:"Cuenta los autos rojos que pases en tu próximo paseo. O cuántas ventanas tiene el edificio de enfrente. El conteo consciente entrena la atención en el entorno."},
+  {t:"opcion",q:"En la siguiente oración hay una palabra repetida que no debería estar: 'El niño fue fue al parque con su perro.' ¿Cuál es la palabra repetida?",ops:["niño","fue","parque","perro"],r:1,exp:"Detectar repeticiones innecesarias activa la revisión ortográfica automática. Esta habilidad es esencial para la comunicación escrita precisa.",act:"Lee textos impresos buscando errores deliberados. Pídele a un familiar que escriba un párrafo con 3 errores para que tú los encuentres. El juego de detección de errores es excelente."},
+  {t:"opcion",q:"¿Cuántas sílabas tiene la palabra MARIPOSA?",ops:["3","4","5","6"],r:1,exp:"Ma-ri-po-sa: 4 sílabas. Contar sílabas activa la conciencia fonológica, que es la base del aprendizaje de la lectura y se mantiene con práctica oral.",act:"Practica la segmentación silábica de palabras largas mientras esperas en filas o semáforos. Palabras como 'extraordinario', 'complejidad', 'responsabilidad' son excelentes ejercicios."},
+  {t:"opcion",q:"Lee la siguiente instrucción y ejecútala: Si la suma de 3+4 es mayor que 6, escoge la opción B. Si es menor o igual, escoge la opción A.",ops:["A","B","C","D"],r:1,exp:"Seguir instrucciones condicionales requiere evaluar una condición antes de actuar. Esta habilidad ejecutiva es la base del razonamiento algorítmico y la toma de decisiones.",act:"Practica seguir recetas de cocina como ejercicio de atención a instrucciones secuenciales. Identifica cuándo una instrucción es condicional ('si el agua hierve, entonces...')"},
+  {t:"opcion",q:"Observa la secuencia: ▲ ■ ▲ ■ ▲ ■ __ ¿Qué figura sigue?",ops:["▲","■","●","★"],r:0,exp:"El reconocimiento de patrones alternantes es la forma más simple de razonamiento secuencial. El cerebro lo automatiza rápidamente, lo que hace este ejercicio útil para calibrar la atención básica.",act:"Crea patrones con objetos de tu casa (cuchara, tenedor, cuchara...) y pide que alguien los continúe. Aumenta la complejidad gradualmente."},
+  {t:"opcion",q:"Cuenta las palabras de esta frase: 'Mi perro duerme en el jardín todos los días.'",ops:["7","8","9","10"],r:2,exp:"El conteo preciso de palabras en una oración requiere segmentar el texto correctamente, un ejercicio de atención lingüística fina.",act:"Cuando alguien te dé instrucciones orales, cuenta mentalmente cuántos pasos mencionaron. Este ejercicio entrena la atención auditiva y la memoria de trabajo."}
+);
+
+DB.atencion.medio.push(
+  {t:"opcion",q:"Instrucción de doble paso: Suma 3+5 y luego multiplica el resultado por 2. Resta 4 al resultado final.",ops:["10","12","14","16"],r:1,exp:"Las cadenas de operaciones mentales sin papel activan la memoria de trabajo numérica. (3+5=8, 8×2=16, 16-4=12). Mantener resultados intermedios en mente es una función ejecutiva clave.",act:"Practica cadenas de 3-4 operaciones mentales diariamente. Empieza con números pequeños y aumenta gradualmente. La calculadora mental es uno de los mejores ejercicios cognitivos."},
+  {t:"opcion",q:"¿Cuántas letras DIFERENTES tiene la palabra MISSISSIPPI?",ops:["3","4","5","6"],r:1,exp:"M-I-S-P: 4 letras diferentes (M aparece 1 vez, I aparece 4, S aparece 4, P aparece 2). Identificar elementos únicos en un conjunto activa la categorización y la memoria de trabajo.",act:"Juega al Scrabble o a los anagramas. Encontrar letras únicas, combinaciones posibles y palabras dentro de palabras es un ejercicio completo de atención y vocabulario."},
+  {t:"opcion",q:"Lee rápido y cuenta solo los números impares: 4, 7, 2, 9, 11, 6, 3, 8, 15, 10",ops:["4","5","6","7"],r:1,exp:"Filtrar elementos por una propiedad matemática (impar) mientras se ignoran otros activa la atención selectiva e inhibitoria simultáneamente. Los números impares son: 7, 9, 11, 3, 15.",act:"Practica el conteo con restricciones: cuenta solo los objetos azules en un cuarto, o solo los autos de 4 puertas. Añadir una regla de filtro transforma el conteo simple en un ejercicio cognitivo."}
+);
+
+DB.atencion.dificil.push(
+  {t:"opcion",q:"Instrucción compleja: Empieza en 50. Suma 6. Al resultado réstale 3. Multiplica por 2. Réstale 10. Divide entre 3. ¿Cuál es el resultado?",ops:["28","30","32","34"],r:2,exp:"50+6=56, 56-3=53, 53×2=106, 106-10=96, 96÷3=32. Espera: recalculando: 50→56→53→106→96→32. La atención sostenida en cadenas largas detecta si hay deriva cognitiva.",act:"Practica diariamente el cálculo mental en cadena. Empieza con 3 pasos y añade uno más cada semana. El reto de aumentar la cadena es más motivador que repetir la misma dificultad."},
+  {t:"texto",q:"Lee este texto y detecta TODOS los errores (hay 3): 'El doctor Méndez llegó el lunes a las nuebe de la mañana. Atendio a 12 pacientes y recetó medicamentos para siete de elos. Su asistente preparó los expediente antes de que llegaran los pacientes.'",exp:"Errores: 'nuebe' (nueve), 'Atendio' (Atendió — falta acento), 'elos' (ellos — falta una l), 'expediente' (expedientes — falta la s del plural). La corrección de pruebas es un ejercicio profesional de atención al detalle.",act:"Lee en voz alta textos escritos a mano o en letra pequeña. La mayor dificultad perceptiva activa más intensamente la atención visual y la memoria ortográfica."}
+);
+
+// ── EXTENSIÓN CREATIVIDAD (más preguntas) ──
+DB.creatividad.facil.push(
+  {t:"texto",q:"¿Qué animal inventarías que combine características de 3 animales reales? Descríbelo y dale un nombre.",exp:"La síntesis creativa de características activa la imaginación combinatoria. Este ejercicio es la base del pensamiento inventivo: combinar elementos conocidos de formas nuevas.",act:"Dibuja tu animal inventado, aunque sea a mano alzada. La expresión gráfica de ideas activa regiones cerebrales que el lenguaje solo no alcanza."},
+  {t:"texto",q:"Completa esta historia en 4 oraciones: 'El abuelo encontró una carta en el ático que llevaba 50 años sin leer...'",exp:"Completar narrativas activa la imaginación proyectiva, la construcción de escenarios hipotéticos y la expresión lingüística creativa. No hay respuesta incorrecta.",act:"Escribe microcuentos de 4-5 oraciones en un cuaderno. Empieza siempre con una situación inusual. Releer los cuentos semanas después enriquece la experiencia y ejercita la memoria."},
+  {t:"texto",q:"Si pudieras añadir un sentido humano completamente nuevo (además de los 5 que ya tenemos), ¿cuál sería y cómo funcionaría?",exp:"La especulación creativa sobre capacidades nuevas activa el pensamiento divergente y la imaginación científica. Respuestas posibles: sentido magnético, percepción del tiempo, sentido del bienestar ajeno.",act:"Lee ciencia ficción de calidad: Julio Verne, Isaac Asimov, Ray Bradbury. La ciencia ficción ejercita precisamente la imaginación especulativa que mantiene el cerebro ágil."},
+  {t:"texto",q:"¿Cuáles son 3 similitudes entre el sol y una naranja?",exp:"Las analogías por similitud superficial y profunda activan el pensamiento analógico. Similitudes posibles: son redondos, son de color cálido, dan energía (vitaminas vs. luz), tienen 'capas' (cáscara vs. corona solar).",act:"Practica la búsqueda de analogías entre pares de objetos no relacionados. Este ejercicio es la base del pensamiento metafórico que usamos en filosofía, ciencia y arte."},
+  {t:"texto",q:"Inventa un refrán nuevo (que no exista) sobre la paciencia o la sabiduría. Debe sonar auténtico.",exp:"Crear refranes activa el lenguaje metafórico, el ritmo lingüístico y la sabiduría condensada. Un buen refrán nuevo debe tener ritmo, una imagen concreta y una verdad universal.",act:"Recopila refranes que escuches de personas mayores. Investigar su origen es un fascinante ejercicio lingüístico e histórico que preserva la sabiduría popular."}
+);
+
+DB.creatividad.medio.push(
+  {t:"texto",q:"Describe tu ciudad ideal en 5 características principales. No menciones ciudad real alguna.",exp:"El pensamiento utópico (imaginar el mundo ideal) activa la creatividad constructiva y los valores profundos. Esta forma de pensamiento caracteriza a filósofos, urbanistas y visionarios.",act:"Lee 'Utopía' de Tomás Moro o algún ensayo de urbanismo contemporáneo. Imaginar ciudades y sociedades mejores es un ejercicio intelectual con 500 años de historia."},
+  {t:"texto",q:"¿Qué le dirías a tu yo de 25 años si pudieras enviarle un mensaje de 3 oraciones?",exp:"La perspectiva temporal retrospectiva activa la memoria autobiográfica, la sabiduría acumulada y la metacognición. Esta reflexión conecta identidad, experiencia y valores de forma creativa.",act:"Escribe cartas a tu yo del pasado o del futuro en un diario. Este ejercicio narrativo es terapéutico, creativo y cognitivamente estimulante a la vez."},
+  {t:"texto",q:"Diseña una actividad completamente nueva para practicar en pareja o familia que fomente la comunicación. No puede ser ningún juego o actividad que ya exista.",exp:"El diseño de actividades sociales activa la creatividad aplicada, la empatía y la comprensión de la dinámica de grupo. La creatividad social es tan importante como la artística o científica.",act:"Propón a tu familia o amigos una actividad nueva cada mes. La experimentación social mantiene vivas las relaciones y estimula la creatividad colectiva."}
+);
+
+DB.creatividad.dificil.push(
+  {t:"texto",q:"El poeta Octavio Paz dijo: 'La soledad es el hecho más profundo de la condición humana.' ¿Estás de acuerdo? Elabora tu respuesta con 3 argumentos.",exp:"Argumentar a favor o en contra de una afirmación filosófica activa el pensamiento crítico de alto orden: evaluar, justificar, contraargumentar. No hay respuesta única; se evalúa la coherencia del razonamiento.",act:"Lee ensayos filosóficos breves de Octavio Paz, José Vasconcelos o Alfonso Reyes. El ensayo mexicano es un género filosófico-literario que ejercita el pensamiento al más alto nivel."},
+  {t:"texto",q:"Diseña en 5 puntos un programa de 1 semana para mejorar la memoria de una persona de 60 años que nunca ha hecho ejercicio mental. Sé específico con días, tiempos y actividades.",exp:"El diseño de programas activa la planificación ejecutiva, el conocimiento aplicado y la empatía cognitiva. Un buen programa debe ser realista, progresivo y motivador. Esta es la creatividad aplicada al más alto nivel.",act:"Implementa el programa que diseñaste. Ser tu propio diseñador de entrenamiento cognitivo es la forma más personalizada y motivante de ejercitar la mente."}
+);
+
+// ══════════════════════════════════════════════════
+// ESTADO DE LA APP
+// ══════════════════════════════════════════════════
+let areaActual = 'mixto';
+let diffActual = 'medio';
+let preguntaActual = null;
+let sesionPreguntas = [];
+let sesionIdx = 0;
+let sesionCorrectas = 0;
+let opcionSeleccionada = null;
+let respondida = false;
+let puntosGanados = 0;
+
+// Cargar / guardar datos
+const CLAVE = 'menteagil_v3';
+function cargarDatos(){
+  try{ return JSON.parse(localStorage.getItem(CLAVE)) || baseDatos(); }catch(e){ return baseDatos(); }
+}
+function baseDatos(){
+  return { pts:0, correctas:0, total:0, racha:0, lastDate:null, hoy:0, hoyFecha:null,
+    historial:[], habilidades:{memoria:{c:0,t:0},lectura:{c:0,t:0},logica:{c:0,t:0},lenguaje:{c:0,t:0},atencion:{c:0,t:0},creatividad:{c:0,t:0}},
+    logros:[] };
+}
+function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+let datos = cargarDatos();
+
+// ══════════════════════════════════════════════════
+// PANTALLAS
+// ══════════════════════════════════════════════════
+function goScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nb-'+name);
+  if(nb) nb.classList.add('active');
+  if(name==='historial') renderHistorial();
+  if(name==='habilidades') renderHabilidades();
+  if(name==='agregar') renderCustomLista();
+}
+
+// ══════════════════════════════════════════════════
+// SELECCIÓN DE ÁREA Y DIFICULTAD
+// ══════════════════════════════════════════════════
+function selArea(btn){
+  document.querySelectorAll('.area-chip').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  areaActual = btn.dataset.area;
+}
+function selDiff(d){
+  diffActual = d;
+  ['facil','medio','dificil'].forEach(x => document.getElementById('dc-'+x).classList.remove('sel'));
+  document.getElementById('dc-'+d).classList.add('sel');
+}
+
+// ══════════════════════════════════════════════════
+// CONSTRUIR SESIÓN DE 10 PREGUNTAS
+// ══════════════════════════════════════════════════
+function iniciarSesion(){
+  // Actualizar racha
+  const hoyStr = new Date().toDateString();
+  if(datos.hoyFecha !== hoyStr){ datos.hoy = 0; datos.hoyFecha = hoyStr; }
+  const ayerStr = new Date(Date.now()-86400000).toDateString();
+  if(datos.lastDate === ayerStr) datos.racha++;
+  else if(datos.lastDate !== hoyStr) datos.racha = 1;
+  datos.lastDate = hoyStr;
+
+  // Construir pool de preguntas
+  let pool = [];
+  const areas = areaActual === 'mixto'
+    ? ['memoria','lectura','logica','lenguaje','atencion','creatividad']
+    : [areaActual];
+
+  // Para dificultad fácil: incluir fácil+medio. Para medio: medio+algo difícil. Para difícil: difícil+medio.
+  const diffMix = {
+    facil: ['facil','facil','facil','medio'],
+    medio: ['medio','medio','medio','facil','dificil'],
+    dificil: ['dificil','dificil','medio']
+  }[diffActual];
+
+  areas.forEach(a => {
+    diffMix.forEach(d => {
+      (DB[a][d]||[]).forEach(q => pool.push({...q, area:a, diff:d}));
+    });
+  });
+
+  // Deduplicar contra historial reciente (últimas 20 preguntas)
+  const recientes = (datos.historial||[]).slice(-20).map(h => h.q);
+  pool = pool.filter(q => !recientes.includes(q.q));
+  if(pool.length < 5) pool = [...pool]; // si hay pocas, repetir es ok
+
+  // Mezclar y tomar 10
+  for(let i = pool.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  sesionPreguntas = pool.slice(0, 10);
+  if(sesionPreguntas.length === 0){
+    alert('No hay preguntas disponibles para esta combinación. Intenta con Mixto o una dificultad diferente.');
+    return;
+  }
+
+  sesionIdx = 0;
+  sesionCorrectas = 0;
+  puntosGanados = 0;
+
+  goScreen('pregunta');
+  document.getElementById('nb-inicio').classList.add('active');
+  mostrarPregunta();
+}
+
+// ══════════════════════════════════════════════════
+// MOSTRAR PREGUNTA
+// ══════════════════════════════════════════════════
+function mostrarPregunta(){
+  preguntaActual = sesionPreguntas[sesionIdx];
+  respondida = false;
+  opcionSeleccionada = null;
+
+  // Progreso
+  const pct = Math.round(sesionIdx / sesionPreguntas.length * 100);
+  document.getElementById('prog-txt').textContent = `Pregunta ${sesionIdx+1} de ${sesionPreguntas.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  // Tag y dificultad
+  const tags = {memoria:'💾 Memoria',lectura:'📖 Lectura',logica:'🔢 Lógica',lenguaje:'🗣️ Lenguaje',atencion:'🎯 Atención',creatividad:'✨ Creatividad'};
+  document.getElementById('q-tag').textContent = tags[preguntaActual.area]||preguntaActual.area;
+  const difMap = {facil:1,medio:2,dificil:3};
+  const nd = difMap[preguntaActual.diff]||2;
+  document.getElementById('q-diff').innerHTML = [1,2,3].map(i=>`<div class="dd${i<=nd?' on':''}"></div>`).join('');
+
+  // Contexto
+  const ctxEl = document.getElementById('q-context');
+  if(preguntaActual.ctx){ ctxEl.textContent = preguntaActual.ctx; ctxEl.style.display=''; }
+  else ctxEl.style.display='none';
+
+  // Pregunta
+  document.getElementById('q-text').textContent = preguntaActual.q;
+
+  // Limpiar feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display='none'; fb.innerHTML='';
+
+  // Opciones o textarea
+  const opts = document.getElementById('opts-container');
+  const ta = document.getElementById('q-textarea');
+  opts.innerHTML = '';
+
+  if(preguntaActual.t === 'opcion'){
+    ta.style.display='none';
+    const letras = ['A','B','C','D'];
+    preguntaActual.ops.forEach((op, i) => {
+      const btn = document.createElement('button');
+      btn.className='opt';
+      btn.innerHTML=`<span class="opt-ltr">${letras[i]}</span><span>${op}</span>`;
+      btn.onclick = () => selOpt(i, btn);
+      opts.appendChild(btn);
+    });
+    document.getElementById('btn-verificar').disabled = true;
+  } else {
+    ta.style.display=''; ta.value=''; ta.disabled=false;
+    document.getElementById('btn-verificar').disabled = false;
+  }
+
+  document.getElementById('btn-verificar').style.display='';
+  document.getElementById('btn-siguiente').style.display='none';
+}
+
+// ══════════════════════════════════════════════════
+// SELECCIONAR OPCIÓN
+// ══════════════════════════════════════════════════
+function selOpt(idx, btn){
+  if(respondida) return;
+  opcionSeleccionada = idx;
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('btn-verificar').disabled = false;
+}
+
+// ══════════════════════════════════════════════════
+// VERIFICAR RESPUESTA
+// ══════════════════════════════════════════════════
+function verificar(){
+  if(respondida) return;
+  respondida = true;
+  document.getElementById('btn-verificar').style.display='none';
+
+  let correcto = false;
+  let parcial = false;
+
+  if(preguntaActual.t === 'opcion'){
+    correcto = opcionSeleccionada === preguntaActual.r;
+    // Marcar opciones
+    document.querySelectorAll('.opt').forEach((b, i) => {
+      b.disabled = true;
+      b.classList.remove('sel');
+      if(i === preguntaActual.r) b.classList.add('correct');
+      else if(i === opcionSeleccionada && !correcto) b.classList.add('wrong');
+    });
+  } else {
+    // Texto libre: siempre parcial/intentado
+    const ta = document.getElementById('q-textarea');
+    ta.disabled = true;
+    parcial = ta.value.trim().length > 10;
+    correcto = false; // no se puede auto-evaluar completamente
+  }
+
+  // Puntos
+  const ptsMap = {facil:10, medio:20, dificil:30};
+  const pts = correcto ? (ptsMap[preguntaActual.diff]||20) : (parcial ? 5 : 0);
+  puntosGanados += pts;
+  datos.pts = (datos.pts||0) + pts;
+  datos.total = (datos.total||0) + 1;
+  if(correcto){ datos.correctas = (datos.correctas||0)+1; sesionCorrectas++; }
+  datos.hoy = (datos.hoy||0) + 1;
+
+  // Habilidades
+  const h = datos.habilidades[preguntaActual.area];
+  if(h){ h.t++; if(correcto) h.c++; }
+
+  // Historial
+  datos.historial = datos.historial||[];
+  datos.historial.push({
+    q: preguntaActual.q.substring(0,80),
+    area: preguntaActual.area,
+    diff: preguntaActual.diff,
+    correcto, parcial,
+    fecha: new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
+  });
+  if(datos.historial.length > 300) datos.historial = datos.historial.slice(-300);
+  guardar();
+  actualizarStats();
+
+  // Feedback
+  mostrarFeedback(correcto, parcial);
+  verificarLogros();
+}
+
+// ══════════════════════════════════════════════════
+// MOSTRAR FEEDBACK
+// ══════════════════════════════════════════════════
+function mostrarFeedback(correcto, parcial){
+  const fb = document.getElementById('feedback-box');
+  fb.style.display='';
+  const cls = correcto ? '' : (parcial ? ' fb-partial' : ' fb-wrong');
+  const badge = correcto ? '✓ ¡Correcto!' : (parcial ? '~ Respuesta registrada' : '✗ Incorrecto');
+  const color = correcto ? 'var(--success)' : (parcial ? 'var(--warn)' : 'var(--danger)');
+  fb.innerHTML=`<div class="feedback${cls}">
+    <div class="fb-badge">${badge}</div>
+    <div class="fb-exp">${preguntaActual.exp}</div>
+    <div class="fb-act-lbl">💡 Actividad recomendada</div>
+    <div class="fb-act"><b>Practica:</b> ${preguntaActual.act}</div>
+  </div>`;
+  document.getElementById('btn-siguiente').style.display='';
+}
+
+// ══════════════════════════════════════════════════
+// SIGUIENTE / SALTAR
+// ══════════════════════════════════════════════════
+function siguiente(){
+  sesionIdx++;
+  if(sesionIdx >= sesionPreguntas.length){
+    mostrarResumen();
+  } else {
+    mostrarPregunta();
+  }
+}
+
+function saltar(){
+  if(!respondida){
+    datos.total = (datos.total||0)+1;
+    guardar(); actualizarStats();
+  }
+  sesionIdx++;
+  if(sesionIdx >= sesionPreguntas.length) mostrarResumen();
+  else mostrarPregunta();
+}
+
+// ══════════════════════════════════════════════════
+// RESUMEN DE SESIÓN
+// ══════════════════════════════════════════════════
+function mostrarResumen(){
+  const total = sesionPreguntas.length;
+  const pct = Math.round(sesionCorrectas / total * 100);
+  const emoji = pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '📚';
+  document.getElementById('sum-emoji').textContent = emoji;
+  document.getElementById('sum-pct').textContent = pct + '%';
+  document.getElementById('sum-txt').textContent = pct >= 80 ? '¡Excelente desempeño!' : pct >= 50 ? '¡Buen trabajo, sigue practicando!' : 'Sigue adelante, cada sesión te hace más fuerte.';
+  document.getElementById('sum-correctas').textContent = sesionCorrectas;
+  document.getElementById('sum-total').textContent = total;
+  document.getElementById('sum-puntos').textContent = '+' + puntosGanados;
+  goScreen('resumen');
+  document.getElementById('nb-inicio').classList.add('active');
+}
+
+function nuevaSesion(){
+  goScreen('inicio');
+}
+
+// ══════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════
+function actualizarStats(){
+  document.getElementById('sv-racha').textContent = datos.racha||0;
+  document.getElementById('sv-pts').textContent = (datos.pts||0).toLocaleString();
+  const pct = datos.total > 0 ? Math.round(datos.correctas/datos.total*100)+'%' : '—';
+  document.getElementById('sv-prec').textContent = pct;
+  document.getElementById('sv-hoy').textContent = datos.hoy||0;
+}
+
+// ══════════════════════════════════════════════════
+// HISTORIAL
+// ══════════════════════════════════════════════════
+function renderHistorial(){
+  const lista = document.getElementById('historial-lista');
+  const items = (datos.historial||[]).slice().reverse().slice(0,50);
+  if(!items.length){ lista.innerHTML='<div class="empty">Aún no hay historial. ¡Comienza tu primera sesión!</div>'; return; }
+  const areaIcons = {memoria:'💾',lectura:'📖',logica:'🔢',lenguaje:'🗣️',atencion:'🎯',creatividad:'✨'};
+  lista.innerHTML = items.map(it => {
+    const bc = it.correcto ? 'c' : (it.parcial ? 'p' : 'w');
+    const bl = it.correcto ? '✓ Correcto' : (it.parcial ? '~ Parcial' : '✗ Incorrecto');
+    return `<div class="hist-item">
+      <div class="hi-top"><span class="hi-date">${it.fecha||''}</span><span class="hi-badge ${bc}">${bl}</span></div>
+      <div class="hi-q">${it.q}…</div>
+      <div class="hi-meta">${areaIcons[it.area]||''} ${it.area} · ${it.diff}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// HABILIDADES
+// ══════════════════════════════════════════════════
+function renderHabilidades(){
+  const h = datos.habilidades||{};
+  const names = {memoria:'💾 Memoria',lectura:'📖 Lectura',logica:'🔢 Lógica',lenguaje:'🗣️ Lenguaje',atencion:'🎯 Atención',creatividad:'✨ Creatividad'};
+  document.getElementById('skills-bars').innerHTML = Object.entries(names).map(([k,n])=>{
+    const v = h[k]||{c:0,t:0};
+    const pct = v.t > 0 ? Math.round(v.c/v.t*100) : 0;
+    return `<div class="skill-row">
+      <div class="skill-name">${n}</div>
+      <div class="skill-track"><div class="skill-fill" style="width:${pct}%"></div></div>
+      <div class="skill-pct">${pct}%</div>
+      <div style="font-size:11px;color:var(--text3);min-width:50px;text-align:right">${v.t} preg.</div>
+    </div>`;
+  }).join('');
+
+  // Recomendaciones
+  const recsMap = {
+    memoria:'Usa la técnica del palacio de la memoria. Memoriza listas de compras sin celular. Lee en voz alta.',
+    lectura:'Lee el periódico cada mañana. Después de leer, resume en 1 oración. Alterna ficción con no ficción.',
+    logica:'Resuelve un sudoku diario. Juega ajedrez o damas. Practica cálculo mental en el mercado.',
+    lenguaje:'Aprende 3 palabras nuevas por semana. Lee poesía. Resuelve crucigramas o sopas de letras.',
+    atencion:'Medita 10 minutos al día. Busca errores en textos. Practica el conteo de elementos en lecturas.',
+    creatividad:'Escribe 5 usos alternativos de un objeto cada mañana. Lleva un diario. Lee un libro de poesía.'
+  };
+  const debiles = Object.entries(h).filter(([k,v])=>v.t>=3&&(v.c/v.t)<0.6).map(([k])=>k);
+  const recsEl = document.getElementById('recs-box');
+  if(!debiles.length){
+    recsEl.innerHTML='<p style="font-size:14px;color:var(--text2)">¡Excelente desempeño en todas las áreas practicadas! Incrementa la dificultad para seguir creciendo.</p>';
+  } else {
+    recsEl.innerHTML = debiles.map(a=>`
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:5px">${names[a]} — necesita práctica</div>
+        <div style="font-size:13px;color:var(--text2)">${recsMap[a]}</div>
+      </div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// LOGROS
+// ══════════════════════════════════════════════════
+function verificarLogros(){
+  const logros = [
+    {id:'first', check:()=>datos.total>=1, ico:'🌟', t:'¡Primer paso!', m:'Respondiste tu primera pregunta'},
+    {id:'ten', check:()=>datos.total>=10, ico:'🔥', t:'Mente en llamas', m:'10 preguntas respondidas'},
+    {id:'fifty', check:()=>datos.total>=50, ico:'🧠', t:'Mente entrenada', m:'50 preguntas completadas'},
+    {id:'cien', check:()=>datos.total>=100, ico:'🎓', t:'Maestro cognitivo', m:'100 preguntas respondidas'},
+    {id:'streak3', check:()=>datos.racha>=3, ico:'📅', t:'3 días seguidos', m:'¡La constancia es la clave!'},
+    {id:'streak7', check:()=>datos.racha>=7, ico:'🏅', t:'Una semana completa', m:'7 días de práctica continua'},
+    {id:'puntaje', check:()=>datos.pts>=500, ico:'💎', t:'500 puntos', m:'¡Acumulaste 500 puntos!'},
+  ];
+  logros.forEach(l => {
+    if(!(datos.logros||[]).includes(l.id) && l.check()){
+      datos.logros = datos.logros||[];
+      datos.logros.push(l.id);
+      guardar();
+      mostrarToast(l.ico, l.t, l.m);
+    }
+  });
+}
+
+function mostrarToast(ico, titulo, msg){
+  document.getElementById('ti').textContent = ico;
+  document.getElementById('tb').innerHTML = `<b>${titulo}</b>${msg}`;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+actualizarStats();
+
+// ══════════════════════════════════════════════════
+// PREGUNTAS PERSONALIZADAS (localStorage)
+// ══════════════════════════════════════════════════
+const CP_KEY = 'menteagil_custom_v1';
+
+function cargarCustom(){
+  try{ return JSON.parse(localStorage.getItem(CP_KEY)) || []; }catch(e){ return []; }
+}
+function guardarCustom(arr){
+  localStorage.setItem(CP_KEY, JSON.stringify(arr));
+}
+
+let tipoActual = 'opcion';
+
+function selTipo(t){
+  tipoActual = t;
+  document.getElementById('tipo-opcion').classList.toggle('sel', t==='opcion');
+  document.getElementById('tipo-texto').classList.toggle('sel', t==='texto');
+  document.getElementById('nq-opciones-wrap').style.display = t==='opcion' ? '' : 'none';
+}
+
+function guardarNuevaPregunta(){
+  const msg = document.getElementById('nq-msg');
+  const q = document.getElementById('nq-pregunta').value.trim();
+  const exp = document.getElementById('nq-exp').value.trim();
+  if(!q){ showMsg(msg,'error','La pregunta es obligatoria.'); return; }
+  if(!exp){ showMsg(msg,'error','La explicación es obligatoria.'); return; }
+
+  const area = document.getElementById('nq-area').value;
+  const diff = document.getElementById('nq-diff').value;
+  const ctx  = document.getElementById('nq-ctx').value.trim();
+  const act  = document.getElementById('nq-act').value.trim() || 'Practica esta habilidad en tu vida diaria.';
+
+  let nueva = { t: tipoActual, q, exp, act, area, diff, custom: true, id: Date.now() };
+  if(ctx) nueva.ctx = ctx;
+
+  if(tipoActual === 'opcion'){
+    const ops = ['nq-op0','nq-op1','nq-op2','nq-op3'].map(id => document.getElementById(id).value.trim());
+    const filled = ops.filter(o => o.length > 0);
+    if(filled.length < 2){ showMsg(msg,'error','Escribe al menos 2 opciones de respuesta.'); return; }
+    const rVal = document.querySelector('input[name="nq-correcta"]:checked').value;
+    const r = parseInt(rVal);
+    if(!ops[r]){ showMsg(msg,'error','La opción correcta seleccionada está vacía.'); return; }
+    // Compact: remove empty trailing options
+    const opsCompact = ops.filter(o => o.length > 0);
+    // Adjust r if options were compacted
+    const rCorr = ops.slice(0, r+1).filter(o => o.length > 0).length - 1;
+    nueva.ops = opsCompact;
+    nueva.r   = Math.max(0, rCorr);
+  }
+
+  const lista = cargarCustom();
+  lista.push(nueva);
+  guardarCustom(lista);
+  showMsg(msg,'ok','✓ Pregunta guardada. Ya aparecerá en tus sesiones.');
+  limpiarFormulario();
+  renderCustomLista();
+}
+
+function limpiarFormulario(){
+  ['nq-pregunta','nq-exp','nq-act','nq-ctx','nq-op0','nq-op1','nq-op2','nq-op3'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value='';
+  });
+  const r0 = document.querySelector('input[name="nq-correcta"][value="0"]');
+  if(r0) r0.checked = true;
+}
+
+function showMsg(el, tipo, texto){
+  el.style.display='';
+  el.style.color = tipo==='ok' ? 'var(--success)' : 'var(--danger)';
+  el.textContent = texto;
+  if(tipo==='ok') setTimeout(()=>{ el.style.display='none'; }, 3000);
+}
+
+function eliminarCustom(id){
+  if(!confirm('¿Eliminar esta pregunta?')) return;
+  const lista = cargarCustom().filter(p => p.id !== id);
+  guardarCustom(lista);
+  renderCustomLista();
+}
+
+function renderCustomLista(){
+  const lista = cargarCustom();
+  const el = document.getElementById('cp-lista');
+  const cnt = document.getElementById('nq-count');
+  if(cnt) cnt.textContent = lista.length + ' pregunta' + (lista.length!==1?'s':'');
+  if(!lista.length){
+    el.innerHTML='<div class="empty" style="padding:24px 0">Aún no has agregado preguntas propias.</div>';
+    return;
+  }
+  const areaIcons={memoria:'💾',lectura:'📖',logica:'🔢',lenguaje:'🗣️',atencion:'🎯',creatividad:'✨'};
+  const diffLabel={facil:'Fácil',medio:'Medio',dificil:'Difícil'};
+  el.innerHTML = lista.slice().reverse().map(p=>`
+    <div class="cp-item">
+      <div class="cp-item-text">
+        <div class="cp-q">${p.q.substring(0,100)}${p.q.length>100?'…':''}</div>
+        <div class="cp-meta">${areaIcons[p.area]||''} ${p.area} · ${diffLabel[p.diff]||p.diff} · ${p.t==='opcion'?'Opción múltiple':'Respuesta libre'}</div>
+      </div>
+      <button class="cp-del" onclick="eliminarCustom(${p.id})" title="Eliminar">✕</button>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+// AUTO-GENERACIÓN: mezclar custom en el pool
+// ══════════════════════════════════════════════════
+// Inyectar custom questions into the pool builder
+const _origIniciarSesion = iniciarSesion;
+// Override to inject custom questions
+function iniciarSesionConCustom(){
+  // patch: we override pool building inside iniciarSesion
+  // We do it by temporarily injecting into DB
+  const custom = cargarCustom();
+  // Group by area+diff and inject into DB temporarily
+  custom.forEach(p => {
+    if(DB[p.area] && DB[p.area][p.diff]){
+      // avoid duplicate injection
+      if(!DB[p.area][p.diff].find(q => q.id === p.id)){
+        DB[p.area][p.diff].push(p);
+      }
+    }
+  });
+}
+
+
+
+// ══════════════════════════════════════════════════
+// PATCH iniciarSesion: inject custom + auto-gen
+// ══════════════════════════════════════════════════
+const _origIniciar = iniciarSesion;
+iniciarSesion = function(){
+  autoGenerarPreguntas();
+  iniciarSesionConCustom();
+  _origIniciar();
+};
+
+// ══════════════════════════════════════════════════
+// AUTO-INCREMENTO: generar variantes después de cada sesión
+// Basado en las áreas débiles, genera preguntas derivadas
+// del desempeño acumulado y las agrega al pool de DB
+// ══════════════════════════════════════════════════
+function autoGenerarPreguntas(){
+  // Solo genera si hay suficiente historial (>= 5 sesiones)
+  if((datos.total||0) < 5) return;
+
+  const h = datos.habilidades || {};
+  // Detectar área más débil con >= 3 preguntas
+  let areaDebil = null, menorPct = 101;
+  Object.entries(h).forEach(([k,v])=>{
+    if(v.t >= 3){
+      const pct = Math.round(v.c/v.t*100);
+      if(pct < menorPct){ menorPct = pct; areaDebil = k; }
+    }
+  });
+  if(!areaDebil) return;
+
+  // Banco de preguntas auto-generadas por área y nivel
+  const autoBank = {
+    memoria:{
+      facil:[
+        {t:'opcion',q:'¿Cuál de estas listas está en orden alfabético?',ops:['Árbol, Casa, Flor, Mesa','Mesa, Árbol, Casa, Flor','Flor, Árbol, Mesa, Casa','Casa, Flor, Árbol, Mesa'],r:0,exp:'El orden alfabético de estas palabras es: Árbol (A), Casa (C), Flor (F), Mesa (M). Memorizar secuencias ordenadas activa la memoria procedimental y el razonamiento lingüístico.',act:'Practica ordenar listas de objetos cotidianos alfabéticamente en tu mente antes de escribirlas.'},
+        {t:'opcion',q:'Lee y memoriza: ROSA, CLAVEL, TULIPÁN, ORQUÍDEA. ¿Cuántas flores tienen más de 6 letras?',ops:['1','2','3','4'],r:1,exp:'TULIPÁN (7) y ORQUÍDEA (8) tienen más de 6 letras. Contar letras mientras memorizas activa la atención dividida y la memoria de trabajo simultáneamente.',act:'Al leer listas, practica contar las letras de cada palabra mentalmente. Este ejercicio doble potencia la retención.'},
+      ],
+      medio:[
+        {t:'texto',q:'Memoriza esta secuencia de operaciones: suma 3 al primer número, resta 2 al resultado, multiplica por 4. Si el primer número es 5, ¿cuál es el resultado final? Escribe el proceso paso a paso.',exp:'5+3=8, 8−2=6, 6×4=24. Memorizar procedimientos de varios pasos activa la memoria procedimental y la de trabajo simultáneamente. Escribir el proceso refuerza la memoria motora.',act:'Practica cadenas de operaciones mentales cada mañana. Empieza con 2 pasos y aumenta uno cada semana.'},
+        {t:'opcion',q:'Memoriza: En la reunión estaban Ana (médica), Beto (maestro), Carmen (abogada) y David (ingeniero). ¿Qué profesión tiene Carmen?',ops:['Médica','Maestra','Abogada','Ingeniera'],r:2,exp:'Asociar nombres con profesiones activa la memoria asociativa. Es más efectivo crear una imagen visual: imagina a Carmen en un juzgado con toga.',act:'Cuando conozcas personas nuevas, asocia inmediatamente su nombre con una imagen visual o una característica. Repite el nombre 3 veces en la conversación.'},
+      ],
+      dificil:[
+        {t:'texto',q:'Memoriza este dato: "La batalla de Puebla fue el 5 de mayo de 1862, cuando el general Ignacio Zaragoza derrotó al ejército francés." Escribe todos los datos que recuerdes sin releer.',exp:'Los datos clave son: batalla, Puebla, 5 de mayo, 1862, Zaragoza, ejército francés. Retener 6 datos de una sola lectura requiere organización semántica activa y codificación profunda.',act:'Practica leer noticias o párrafos históricos y luego reproducir todos los datos sin releer. Aumenta el número de datos gradualmente.'},
+      ]
+    },
+    logica:{
+      facil:[
+        {t:'opcion',q:'Si Pedro tiene 8 canicas y le da 3 a su amigo, ¿cuántas le quedan?',ops:['3','4','5','6'],r:2,exp:'8−3=5. Las operaciones aritméticas simples con objetos concretos activan el razonamiento numérico aplicado a la vida real.',act:'Practica aritmética mental con objetos cotidianos: frutas, monedas, pasos. El contexto concreto hace más eficiente el cálculo mental.'},
+        {t:'opcion',q:'¿Cuál es el número que sigue? 5, 10, 15, 20, __',ops:['22','23','24','25'],r:3,exp:'La serie avanza de 5 en 5 (múltiplos de 5). 20+5=25. Reconocer patrones de multiplicación activa el razonamiento inductivo.',act:'Recita tablas de multiplicar en voz alta mientras caminas. El ritmo del movimiento sincronizado con los números mejora la retención.'},
+        {t:'opcion',q:'Una tienda abre a las 9 AM y cierra a las 8 PM. ¿Cuántas horas está abierta?',ops:['9','10','11','12'],r:2,exp:'De 9 AM a 8 PM hay 11 horas. Calcular intervalos de tiempo es una habilidad cotidiana que mantiene la autonomía y activa el razonamiento secuencial.',act:'Practica calcular mentalmente horarios: duración de programas de televisión, tiempo entre comidas, horas de sueño. Evita siempre usar el teléfono.'},
+      ],
+      medio:[
+        {t:'opcion',q:'Si 3 obreros construyen una pared en 6 días, ¿cuántos días tardan 6 obreros en construir la misma pared?',ops:['2','3','4','6'],r:1,exp:'Proporción inversa: al doble de trabajadores, la mitad del tiempo. 6÷2=3 días. Este razonamiento proporcional es fundamental para la planificación y la toma de decisiones.',act:'Practica problemas de proporcionalidad con situaciones reales: "Si una persona tarda 2 horas en limpiar la casa, ¿cuánto tardan dos personas?"'},
+        {t:'opcion',q:'En una familia de 4 personas se consumen 2 litros de leche al día. ¿Cuántos litros se necesitan para 7 días?',ops:['10','12','14','16'],r:2,exp:'2 litros/día × 7 días = 14 litros. La proporcionalidad directa aplicada a la vida doméstica activa el razonamiento matemático funcional.',act:'Practica calcular consumos del hogar: agua, gas, alimentos. Estimar cantidades semanales y mensuales ejercita la proporcionalidad aplicada.'},
+      ],
+      dificil:[
+        {t:'opcion',q:'Si el precio de un producto sube 20% y luego baja 20%, ¿el precio final es igual al original?',ops:['Sí, es igual','No, es menor','No, es mayor','Depende del precio original'],r:1,exp:'No es igual. Si el precio original es $100, sube a $120 (+20%). Luego baja 20% de $120=$24, quedando en $96. El 20% de una cantidad mayor no es igual al 20% de la menor. El precio final es 4% menor.',act:'Practica este tipo de razonamiento con descuentos reales en tiendas. Calcular si "30% de descuento después de subir 30%" te conviene es una habilidad financiera valiosa.'},
+      ]
+    },
+    lenguaje:{
+      facil:[
+        {t:'opcion',q:'¿Cuál de estas palabras es un sustantivo?',ops:['Correr','Rápido','Libertad','Fácilmente'],r:2,exp:'Libertad es un sustantivo abstracto. Los sustantivos nombran personas, lugares, cosas o conceptos. Identificar categorías gramaticales activa el conocimiento metalingüístico.',act:'Al leer, identifica los sustantivos abstractos (amor, justicia, esperanza). Son más difíciles de visualizar que los concretos y enriquecen el vocabulario.'},
+        {t:'opcion',q:'¿Cuál es el significado de "frugal"?',ops:['Muy elegante','Que gasta poco y con moderación','Muy alegre y festivo','Que trabaja mucho'],r:1,exp:'Frugal viene del latín "frugalis" (económico, sobrio). Una persona frugal evita el desperdicio y vive con moderación. Palabra muy útil para describir hábitos de vida saludables.',act:'Aprende una palabra culta nueva cada día. Úsala en una oración y compártela con alguien. El uso activo consolida el vocabulario más que la memorización pasiva.'},
+        {t:'opcion',q:'¿Qué significa el refrán "No hay mal que por bien no venga"?',ops:['Las cosas malas nunca traen cosas buenas','De las situaciones difíciles pueden surgir beneficios','Siempre hay algo peor que lo que nos pasa','El bien siempre derrota al mal'],r:1,exp:'Este refrán expresa optimismo y resiliencia: en toda adversidad puede haber una oportunidad o aprendizaje oculto. Los refranes condensan sabiduría popular en metáforas memorables.',act:'Recuerda un momento difícil de tu vida que haya traído algo positivo. Compartir estas historias con familiares transmite sabiduría y ejercita la memoria autobiográfica.'},
+      ],
+      medio:[
+        {t:'opcion',q:'¿Cuál es el significado de la palabra "eufemismo"?',ops:['Expresión exagerada para causar impacto','Palabra o frase suave usada en lugar de una más directa o desagradable','Figura retórica que repite sonidos','Comparación directa entre dos elementos'],r:1,exp:'Eufemismo: sustituir una expresión considerada brusca por otra más suave. Ejemplo: "fue al cielo" por "murió". El conocimiento de figuras del lenguaje activa la comprensión profunda del idioma.',act:'Identifica eufemismos en noticias y conversaciones cotidianas. ¿Por qué usamos "adulto mayor" en lugar de "viejo"? Reflexionar sobre el lenguaje desarrolla la conciencia lingüística.'},
+        {t:'opcion',q:'¿Qué palabra es un antónimo de "taciturn"?',ops:['Silencioso','Reservado','Comunicativo','Introvertido'],r:2,exp:'Taciturno significa callado, poco comunicativo. Su antónimo es comunicativo (o locuaz, elocuente, expresivo). Conocer antónimos enriquece el vocabulario y activa el pensamiento relacional.',act:'Practica buscar el antónimo exacto de palabras complejas. La diferencia entre "extrovertido" y "comunicativo" como antónimos de "taciturno" te hará reflexionar sobre los matices del lenguaje.'},
+      ],
+      dificil:[
+        {t:'texto',q:'Explica la diferencia entre "inferir" e "implicar" y da un ejemplo de cada uno.',exp:'"Implicar" significa dar a entender algo sin decirlo directamente (yo lo comunico). "Inferir" significa deducir algo a partir de indicios (yo lo recibo/deduzco). Ejemplo: "Al llegar tarde, impliqué que no me importaba la reunión." / "De su silencio, inferí que estaba molesta."',act:'Lee ensayos o artículos de opinión prestando atención a lo que el autor implica sin decir explícitamente. La lectura entre líneas es la habilidad lectora de mayor nivel.'},
+      ]
+    },
+    lectura:{
+      facil:[
+        {t:'opcion',ctx:'El aguacate es originario de México y Centroamérica. Su cultivo tiene más de 5,000 años de historia. Actualmente México es el mayor productor mundial de aguacate, con Michoacán como el estado líder en producción. El aguacate es rico en grasas saludables, vitamina E y potasio.',q:'¿Qué estado de México produce más aguacate según el texto?',ops:['Jalisco','Guerrero','Michoacán','Oaxaca'],r:2,exp:'El texto menciona explícitamente a Michoacán como el estado líder en producción de aguacate. La comprensión literal requiere identificar información específica dentro del texto sin hacer inferencias.',act:'Lee etiquetas de productos mexicanos como aguacate, café, mezcal o chocolate. Cada etiqueta es un mini-texto informativo con datos geográficos valiosos.'},
+      ],
+      medio:[
+        {t:'opcion',ctx:'La meditación mindfulness o atención plena consiste en enfocar la mente en el momento presente, observando pensamientos y sensaciones sin juzgarlos. Estudios de la Universidad de Harvard muestran que 8 semanas de práctica diaria de 20 minutos producen cambios físicos medibles en la corteza prefrontal, el hipocampo y la amígdala. Estos cambios se asocian con mayor concentración, menor ansiedad y mejor regulación emocional.',q:'¿Cuánto tiempo de práctica diaria se estudió en la investigación de Harvard?',ops:['10 minutos','15 minutos','20 minutos','30 minutos'],r:2,exp:'El texto menciona explícitamente "20 minutos" de práctica diaria. En textos científicos los datos numéricos son frecuentemente la información más importante para recordar.',act:'Intenta meditar 5 minutos al día durante una semana. La meditación tiene beneficios cognitivos directamente relacionados con las habilidades que estás entrenando en esta app.'},
+      ],
+      dificil:[
+        {t:'opcion',ctx:'El economista John Maynard Keynes propuso en 1930 que para el año 2030, gracias al aumento de productividad, las personas solo necesitarían trabajar 15 horas semanales. Su predicción se basaba en una tasa de crecimiento económico sostenido y en la redistribución equitativa de los beneficios del progreso tecnológico. A casi 100 años de su predicción, la jornada laboral promedio global apenas ha disminuido, lo que ha generado debate entre economistas sobre por qué la abundancia material no se ha traducido en tiempo libre.',q:'¿Cuál es la implicación principal del debate que menciona el texto?',ops:['Keynes estaba equivocado en sus cálculos económicos','El crecimiento económico no garantiza automáticamente redistribución equitativa ni tiempo libre','Las personas prefieren trabajar más para ganar más dinero','La tecnología no ha aumentado la productividad como se esperaba'],r:1,exp:'La implicación correcta requiere comprensión inferencial: el texto no dice directamente que "no hay redistribución equitativa", pero lo implica al señalar que "la abundancia no se ha traducido en tiempo libre". Este nivel de lectura crítica es el más sofisticado.',act:'Lee artículos de economía o historia y practica identificar la diferencia entre lo que el texto dice explícitamente y lo que implica. Esta habilidad es fundamental para la lectura crítica de medios.'},
+      ]
+    },
+    atencion:{
+      facil:[
+        {t:'opcion',q:'¿Cuántas vocales hay en la palabra EXTRAORDINARIO?',ops:['5','6','7','8'],r:2,exp:'E-X-T-R-A-O-R-D-I-N-A-R-I-O: vocales son E,A,O,I,A,I,O = 7 vocales. Contar vocales en palabras largas activa la atención fonológica y la memoria de trabajo.',act:'Practica contando vocales y consonantes en palabras largas que veas en anuncios o letreros. Es un ejercicio de atención que puedes hacer en cualquier lugar.'},
+        {t:'opcion',q:'En la lista siguiente, ¿cuántas palabras terminan en vocal? ÁRBOL, MESA, CAMINO, LUZ, CASA, PAPEL, SILLA',ops:['2','3','4','5'],r:2,exp:'Terminan en vocal: MESA(A), CAMINO(O), CASA(A), SILLA(A) = 4 palabras. Clasificar palabras por su última letra activa la atención fonológica y la categorización lingüística.',act:'Cuando leas, practica identificar palabras por su terminación. Este ejercicio mejora la atención al detalle lingüístico y es la base del aprendizaje de gramática.'},
+      ],
+      medio:[
+        {t:'opcion',q:'Lee este texto y cuenta las palabras de 3 sílabas: "El niño corrió feliz por el jardín mientras su madre leía tranquila bajo el árbol más alto del parque."',ops:['2','3','4','5'],r:2,exp:'Palabras de 3 sílabas: co-rrió(2? no=2sil), fe-liz(2), jar-dín(2), ma-dre(2), le-í-a(3✓), tran-qui-la(3✓), ár-bol(2), par-que(2). Leía(3) y tranquila(3) = 2... y "niño"(2), "mientras"(3✓)=3 palabras de 3 sílabas.',act:'Practica la segmentación silábica de textos mientras lees. Contar sílabas en silencio es un excelente ejercicio de atención fonológica.'},
+        {t:'opcion',q:'¿Cuántas veces aparece la letra "S" en esta frase: "SOLO EL SOL SALE SIEMPRE SOBRE LAS SIERRAS SERENAS"?',ops:['8','9','10','11'],r:1,exp:'S-O-L-O E-L S-O-L S-A-L-E S-I-E-M-P-R-E S-O-B-R-E L-A-S S-I-E-R-R-A-S S-E-R-E-N-A-S: SOLO(1) SOL(2) SALE(3) SIEMPRE(4) SOBRE(5) LAS(6) SIERRAS(7,S al final=8) SERENAS(9). Total: 9 letras S.',act:'Elige una consonante y busca todas sus apariciones en un párrafo del periódico. Aumenta la velocidad de búsqueda con la práctica.'},
+      ],
+      dificil:[
+        {t:'opcion',q:'Ejecuta estas instrucciones en orden: Si MAYO tiene 5 letras y el número 15 es divisible entre 3, escoge la opción B. Si solo una condición es verdadera, escoge la A. Si ninguna, escoge la C.',ops:['A','B','C','D'],r:1,exp:'MAYO tiene 4 letras (M-A-Y-O) — FALSO. 15÷3=5, sí es divisible — VERDADERO. Solo una condición es verdadera, por lo tanto la respuesta es A. Evaluar condiciones lógicas múltiples activa el razonamiento condicional del lóbulo frontal.',act:'Practica la lógica condicional en decisiones cotidianas: "Si llueve Y tengo paraguas, salgo. Si llueve y no tengo, espero." El pensamiento IF-THEN es la base del razonamiento ejecutivo.'},
+      ]
+    },
+    creatividad:{
+      facil:[
+        {t:'texto',q:'Imagina que el cielo es verde y el pasto es azul. ¿Cómo cambiaría al menos 3 aspectos de tu vida cotidiana?',exp:'El pensamiento contrafáctico (¿qué pasaría si X fuera diferente?) activa la imaginación sistémica. Respuestas posibles: las plantas verdes serían invisibles, el cielo parecería el mar, los semáforos confundirían... La creatividad empieza por cuestionar lo que damos por sentado.',act:'Practica el pensamiento contrafáctico cada semana: elige algo ordinario y pregúntate "¿qué pasaría si fuera al revés?" Este hábito mental es la base de la innovación.'},
+        {t:'texto',q:'¿Cuáles son 5 cosas que tienen en común un lápiz y una persona?',exp:'Similitudes posibles: ambos dejan huella, ambos se gastan con el tiempo, ambos tienen una punta (la mente/creatividad), ambos pueden borrarse (cambiar), ambos son útiles. Las analogías persona-objeto activan la metacognición y la autoconciencia creativa.',act:'Practica analogías entre objetos y personas o valores abstractos. "¿En qué se parece la paciencia a un río?" Este tipo de pensamiento es el que usan los poetas y los filósofos.'},
+      ],
+      medio:[
+        {t:'texto',q:'Diseña un invento sencillo (no tecnológico) que resuelva un problema cotidiano de personas mayores de 60 años. Descríbelo en 3-4 oraciones.',exp:'El pensamiento de diseño centrado en el usuario activa la empatía cognitiva y la creatividad aplicada. No se evalúa la sofisticación técnica sino la identificación real de un problema y una solución creíble.',act:'Observa tu entorno con "ojos de diseñador": ¿Qué objetos cotidianos podrían mejorarse? ¿Qué problemas nadie ha resuelto todavía? El hábito de notar problemas es el primer paso de la innovación.'},
+        {t:'texto',q:'¿Qué le dirías a alguien que acaba de jubilarse y siente que su vida perdió sentido? Escribe un consejo genuino basado en tu propia experiencia o sabiduría.',exp:'La generación de consejos sabios activa la inteligencia cristalizada (conocimiento acumulado) y la empatía emocional. Esta forma de creatividad aplicada a situaciones humanas es característica de la madurez cognitiva.',act:'Escribe en un cuaderno los consejos más valiosos que has recibido en tu vida y los que darías. Esta reflexión activa la memoria autobiográfica y el pensamiento filosófico práctico.'},
+      ],
+      dificil:[
+        {t:'texto',q:'El escritor Jorge Luis Borges dijo: "He cometido el peor de los pecados: no he sido feliz." ¿Qué crees que quiso decir? ¿Estás de acuerdo? Desarrolla tu respuesta.',exp:'Interpretar afirmaciones paradójicas de autores activa el pensamiento crítico de alto nivel. Posibles interpretaciones: la felicidad es una responsabilidad personal, no un don; la infelicidad elegida es una forma de ingratitud; el sufrimiento innecesario es un desperdicio existencial.',act:'Lee aforismos de escritores latinoamericanos: Borges, Cortázar, Paz, Rulfo. Escribir una reflexión de 5 líneas sobre cada uno activa el pensamiento filosófico y la expresión escrita.'},
+      ]
+    }
+  };
+
+  // Add auto-generated questions if not already present
+  let added = 0;
+  const autoKey = 'menteagil_autobank_v1';
+  let autoUsed = [];
+  try{ autoUsed = JSON.parse(localStorage.getItem(autoKey)) || []; }catch(e){}
+
+  Object.entries(autoBank).forEach(([area, diffs])=>{
+    Object.entries(diffs).forEach(([diff, qs])=>{
+      qs.forEach((q, i)=>{
+        const uid = area+'_'+diff+'_auto_'+i;
+        if(!autoUsed.includes(uid)){
+          if(!DB[area][diff].find(ex => ex.q === q.q)){
+            DB[area][diff].push({...q, area, diff, autoGen: true});
+            added++;
+          }
+          autoUsed.push(uid);
+        }
+      });
+    });
+  });
+
+  if(added > 0){
+    localStorage.setItem(autoKey, JSON.stringify(autoUsed));
+  }
+}
+
+
+
+// Init agregar screen
+renderCustomLista();
+
+</script>
+</body>
+</html>
